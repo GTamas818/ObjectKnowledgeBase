@@ -1,0 +1,25 @@
+# IntelliJ
+.idea/
+*.iml
+
+# Kotlin / Gradle
+.gradle/
+build/
+out/
+
+# Node
+node_modules/
+dist/
+
+# Environment
+.env
+
+# Uploaded files
+uploads/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

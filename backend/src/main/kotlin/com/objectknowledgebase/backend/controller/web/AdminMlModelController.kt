@@ -1,11 +1,16 @@
 package com.objectknowledgebase.backend.controller.web
 
+import com.objectknowledgebase.backend.dto.request.CreateMlModelRequest
 import com.objectknowledgebase.backend.dto.response.MlModelResponse
-import com.objectknowledgebase.backend.entity.MlModel
 import com.objectknowledgebase.backend.mapper.MlModelMapper
 import com.objectknowledgebase.backend.service.MlModelService
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
@@ -20,5 +25,14 @@ class AdminMlModelController(
         return mapper.toResponseList(
             service.findAll()
         )
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    fun create(
+        @Valid @RequestBody request: CreateMlModelRequest
+    ): MlModelResponse {
+        val mlModel = service.create(request)
+        return mapper.toResponse(mlModel)
     }
 }

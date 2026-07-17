@@ -1,6 +1,8 @@
 package com.objectknowledgebase.backend.service
 
+import com.objectknowledgebase.backend.dto.request.CreateMlModelRequest
 import com.objectknowledgebase.backend.entity.MlModel
+import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
 import com.objectknowledgebase.backend.repository.MlModelRepository
 import org.springframework.stereotype.Service
@@ -20,5 +22,25 @@ class MlModelService(
                     "ML model with id $id was not found."
                 )
             }
+    }
+
+    fun create(
+        request: CreateMlModelRequest
+    ): MlModel {
+        if (repository.existsByNameAndVersion(request.name, request.version)) {
+            throw DuplicateResourceException(
+                "Ml model with name ${request.name} and version ${request.version} already exists."
+            )
+        }
+
+        val mlModel = MlModel(
+            name = request.name,
+            version = request.version,
+            description = request.description
+        )
+
+        repository.save(mlModel)
+
+        return mlModel
     }
 }

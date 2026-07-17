@@ -41,4 +41,20 @@ class GlobalExceptionHandler {
                 )
             )
     }
+
+    @ExceptionHandler(DuplicateResourceException::class)
+    fun handleDuplicateResourceException(
+        e: DuplicateResourceException
+    ): ResponseEntity<ApiError> {
+        return ResponseEntity
+            .status(HttpStatus.CONFLICT)
+            .body(
+                ApiError(
+                    timestamp = OffsetDateTime.now(),
+                    status = 409,
+                    error = "Conflict",
+                    message = e.message ?: "Duplicate resource"
+                )
+            )
+    }
 }

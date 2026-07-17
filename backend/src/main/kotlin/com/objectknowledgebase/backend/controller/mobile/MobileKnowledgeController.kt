@@ -25,13 +25,9 @@ class MobileKnowledgeController(
 
         val mlModel = knowledgeService
             .findModel(model, version)
-            .orElse(null)
-            ?: return ResponseEntity.notFound().build()
 
         val knowledgeObject = knowledgeService
             .findKnowledgeObjects(mlModel, label)
-            .orElse(null)
-            ?: return ResponseEntity.notFound().build()
 
         val documents = knowledgeService
             .findDocuments(knowledgeObject)

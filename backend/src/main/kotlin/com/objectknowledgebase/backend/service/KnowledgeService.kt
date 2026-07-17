@@ -3,6 +3,8 @@ package com.objectknowledgebase.backend.service
 import com.objectknowledgebase.backend.entity.Document
 import com.objectknowledgebase.backend.entity.KnowledgeObject
 import com.objectknowledgebase.backend.entity.MlModel
+import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
+import com.objectknowledgebase.backend.exception.ModelNotFoundException
 import com.objectknowledgebase.backend.repository.DocumentRepository
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
@@ -19,12 +21,28 @@ class KnowledgeService(
     fun findModel(
         name: String,
         version: String
-    ): Optional<MlModel> = mlModelRepository.findByNameAndVersion(name, version)
+    ): MlModel {
+        return mlModelRepository
+            .findByNameAndVersion(name, version)
+            .orElseThrow {
+                ModelNotFoundException(
+                    "ML model '$name' version '$version' was not found."
+                )
+            }
+    }
 
     fun findKnowledgeObjects(
         model: MlModel,
         label: String
-    ): Optional<KnowledgeObject> = knowledgeObjectRepository.findByMlModelAndMlLabel(model, label)
+    ): KnowledgeObject {
+        return knowledgeObjectRepository
+            .findByMlModelAndMlLabel(model, label)
+            .orElseThrow {
+                KnowledgeObjectNotFoundException(
+                    "Knowledge object model '${model.name}' label '$label' does not exist."
+                )
+            }
+    }
 
     fun findDocuments(
         knowledgeObject: KnowledgeObject

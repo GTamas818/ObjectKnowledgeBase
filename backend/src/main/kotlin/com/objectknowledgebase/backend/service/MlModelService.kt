@@ -19,7 +19,7 @@ class MlModelService(
             .findById(id)
             .orElseThrow {
                 ModelNotFoundException(
-                    "ML model with id $id was not found."
+                    "ML model with id '$id' was not found."
                 )
             }
     }
@@ -29,7 +29,7 @@ class MlModelService(
     ): MlModel {
         if (repository.existsByNameAndVersion(request.name, request.version)) {
             throw DuplicateResourceException(
-                "Ml model with name ${request.name} and version ${request.version} already exists."
+                "Ml model with name '${request.name}' and version '${request.version}' already exists."
             )
         }
 
@@ -39,8 +39,6 @@ class MlModelService(
             description = request.description
         )
 
-        repository.save(mlModel)
-
-        return mlModel
+        return repository.save(mlModel)
     }
 }

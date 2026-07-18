@@ -2,7 +2,7 @@ package com.objectknowledgebase.backend.controller.mobile
 
 import com.objectknowledgebase.backend.dto.response.KnowledgeResponse
 import com.objectknowledgebase.backend.mapper.KnowledgeMapper
-import com.objectknowledgebase.backend.service.KnowledgeService
+import com.objectknowledgebase.backend.service.MobileKnowledgeService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 @RequestMapping("/api/mobile/knowledge")
 class MobileKnowledgeController(
-    private val knowledgeService: KnowledgeService,
+    private val mobileKnowledgeService: MobileKnowledgeService,
     private val knowledgeMapper: KnowledgeMapper
 ) {
 
@@ -23,13 +23,13 @@ class MobileKnowledgeController(
         @RequestParam label: String
     ): ResponseEntity<KnowledgeResponse> {
 
-        val mlModel = knowledgeService
+        val mlModel = mobileKnowledgeService
             .findModel(model, version)
 
-        val knowledgeObject = knowledgeService
+        val knowledgeObject = mobileKnowledgeService
             .findKnowledgeObjects(mlModel, label)
 
-        val documents = knowledgeService
+        val documents = mobileKnowledgeService
             .findDocuments(knowledgeObject)
 
         val response = knowledgeMapper

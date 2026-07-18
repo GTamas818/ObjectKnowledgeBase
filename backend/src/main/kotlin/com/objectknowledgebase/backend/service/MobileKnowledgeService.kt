@@ -9,10 +9,9 @@ import com.objectknowledgebase.backend.repository.DocumentRepository
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
 import org.springframework.stereotype.Service
-import java.util.Optional
 
 @Service
-class KnowledgeService(
+class MobileKnowledgeService(
     private val mlModelRepository : MlModelRepository,
     private val knowledgeObjectRepository : KnowledgeObjectRepository,
     private val documentRepository: DocumentRepository

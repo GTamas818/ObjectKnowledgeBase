@@ -52,4 +52,14 @@ class KnowledgeObjectService(
         return knowledgeObjectRepository.save(knowledgeObject)
     }
 
+    fun delete(id: Long) {
+        val entity = knowledgeObjectRepository.findById(id)
+            .orElseThrow {
+                KnowledgeObjectNotFoundException(
+                    "Knowledge object with id '$id' was not found."
+                )
+            }
+
+        knowledgeObjectRepository.delete(entity)
+    }
 }

@@ -6,6 +6,7 @@ import com.objectknowledgebase.backend.mapper.MlModelMapper
 import com.objectknowledgebase.backend.service.MlModelService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -42,5 +43,11 @@ class AdminMlModelController(
     ): MlModelResponse {
         val mlModel = service.create(request)
         return mapper.toResponse(mlModel)
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun delete(@PathVariable id: Long) {
+        service.delete(id)
     }
 }

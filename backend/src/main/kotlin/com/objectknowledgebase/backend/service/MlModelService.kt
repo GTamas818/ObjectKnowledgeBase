@@ -41,4 +41,15 @@ class MlModelService(
 
         return repository.save(mlModel)
     }
+
+    fun delete(id: Long) {
+        val entity = repository.findById(id)
+            .orElseThrow {
+                ModelNotFoundException(
+                    "Model with id '$id' was not found."
+                )
+            }
+
+        repository.delete(entity)
+    }
 }

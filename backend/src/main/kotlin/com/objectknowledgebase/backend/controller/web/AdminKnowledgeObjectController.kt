@@ -42,4 +42,11 @@ class AdminKnowledgeObjectController(
         val knowledgeObject = service.create(request)
         return mapper.toResponse(knowledgeObject)
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    fun delete(@PathVariable id: Long) {
+        service.delete(id)
+    }
 }

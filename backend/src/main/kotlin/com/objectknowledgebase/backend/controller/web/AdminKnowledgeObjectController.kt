@@ -2,6 +2,7 @@ package com.objectknowledgebase.backend.controller.web
 
 import com.objectknowledgebase.backend.dto.request.CreateKnowledgeObjectRequest
 import com.objectknowledgebase.backend.dto.response.KnowledgeObjectResponse
+import com.objectknowledgebase.backend.dto.response.MlModelResponse
 import com.objectknowledgebase.backend.mapper.KnowledgeObjectMapper
 import com.objectknowledgebase.backend.service.KnowledgeObjectService
 import jakarta.validation.Valid
@@ -21,6 +22,14 @@ class AdminKnowledgeObjectController(
     fun findAll(): List<KnowledgeObjectResponse> {
         return mapper.toResponseList(
             service.findAll()
+        )
+    }
+
+    @GetMapping("/{id}")
+    @Transactional(readOnly = true)
+    fun findById(@PathVariable id: Long): KnowledgeObjectResponse {
+        return mapper.toResponse(
+            service.findById(id)
         )
     }
 

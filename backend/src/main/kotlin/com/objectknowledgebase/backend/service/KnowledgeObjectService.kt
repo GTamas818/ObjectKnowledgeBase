@@ -23,7 +23,7 @@ class KnowledgeObjectService(
             .findById(id)
             .orElseThrow {
                 KnowledgeObjectNotFoundException(
-                    "Knowledge object with id $id was not found."
+                    "Knowledge object with id '$id' was not found."
                 )
             }
     }

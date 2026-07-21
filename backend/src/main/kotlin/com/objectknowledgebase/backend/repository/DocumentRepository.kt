@@ -9,4 +9,8 @@ interface DocumentRepository : JpaRepository<Document, Long> {
     fun findAllByKnowledgeObject(
         knowledgeObject: KnowledgeObject
     ): List<Document>
+
+    fun findAllByKnowledgeObjectId(
+        knowledgeObjectId: Long
+    ): List<Document>
 }

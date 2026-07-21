@@ -1,8 +1,11 @@
 spring:
+  application:
+    name: object-knowledge-base
+
   datasource:
     url: jdbc:postgresql://localhost:5432/object_knowledge_base
-    username: postgres
-    password: Peroni_030818
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -12,3 +15,12 @@ spring:
 
   flyway:
     enabled: true
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+
+storage:
+  upload-dir: ${user.home}/object-knowledge-base-uploads

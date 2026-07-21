@@ -1,0 +1,94 @@
+package com.objectknowledgebase.backend.service
+
+import com.objectknowledgebase.backend.dto.request.UploadDocumentRequest
+import com.objectknowledgebase.backend.entity.Document
+import com.objectknowledgebase.backend.exception.DocumentNotFoundException
+import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
+import com.objectknowledgebase.backend.exception.StorageException
+import com.objectknowledgebase.backend.repository.DocumentRepository
+import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
+import org.springframework.core.io.Resource
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class DocumentService(
+    private val storageService: StorageService,
+    private val documentRepository: DocumentRepository,
+    private val knowledgeObjectRepository: KnowledgeObjectRepository
+) {
+
+    @Transactional
+    fun upload(request: UploadDocumentRequest): Document {
+        val knowledgeObject = knowledgeObjectRepository.findById(request.knowledgeObjectId)
+            .orElseThrow {
+                KnowledgeObjectNotFoundException(
+                    "Knowledge object with id '${request.knowledgeObjectId}' was not found."
+                )
+            }
+
+        if (request.file.contentType !in listOf(
+                "application/pdf",
+                "text/plain"
+            )
+        ) {
+            throw StorageException("File type '${request.file.contentType}' is not supported.")
+        }
+
+        val storedFileName = storageService.store(request.file)
+
+        try {
+            val document = Document(
+                knowledgeObject = knowledgeObject,
+                /*
+                originalFileName = Paths.get(
+                    request.file.originalFilename ?: "unknown"
+                ).fileName.toString()
+                */
+                originalFileName = request.file.originalFilename ?: "unknown",
+                storedFileName = storedFileName,
+                contentType = request.file.contentType ?: "application/octet-stream",
+                fileSize = request.file.size
+            )
+
+            return documentRepository.save(document)
+
+        } catch (e: Exception) {
+            storageService.delete(storedFileName)
+
+            throw StorageException("DB record could not be uploaded: ${e.message}.")
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun findById(id: Long): Document {
+        return documentRepository.findById(id)
+            .orElseThrow {
+                DocumentNotFoundException("Document with id '$id' was not found.")
+            }
+    }
+
+    @Transactional(readOnly = true)
+    fun download(id: Long): Resource {
+        val document = findById(id)
+        return storageService.load(document.storedFileName)
+    }
+
+    @Transactional
+    fun delete(id: Long) {
+        val document = findById(id)
+        documentRepository.deleteById(id)
+        storageService.delete(document.storedFileName)
+    }
+
+    @Transactional(readOnly = true)
+    fun findAllByKnowledgeObjectId(knowledgeObjectId: Long): List<Document> {
+        val knowledgeObject = knowledgeObjectRepository.findById(knowledgeObjectId)
+            .orElseThrow {
+                KnowledgeObjectNotFoundException(
+                    "Knowledge object with id '$knowledgeObjectId' was not found."
+                )
+            }
+        return documentRepository.findAllByKnowledgeObject(knowledgeObject)
+    }
+}

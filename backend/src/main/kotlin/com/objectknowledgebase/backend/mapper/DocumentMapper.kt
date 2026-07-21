@@ -9,10 +9,16 @@ class DocumentMapper {
 
     fun toResponse(document: Document): DocumentResponse {
         return DocumentResponse(
-            document.id,
-            document.originalFileName,
-            document.contentType,
-            document.fileSize
+            id = document.id,
+            knowledgeObjectId = document.knowledgeObject.id,
+            fileName = document.originalFileName,
+            contentType = document.contentType,
+            fileSize = document.fileSize,
+            uploadedAt = document.uploadedAt
         )
+    }
+
+    fun toResponseList(documents: List<Document>): List<DocumentResponse> {
+        return documents.map { toResponse(it) }
     }
 }

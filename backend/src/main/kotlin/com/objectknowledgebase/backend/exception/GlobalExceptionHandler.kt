@@ -57,4 +57,36 @@ class GlobalExceptionHandler {
                 )
             )
     }
+
+    @ExceptionHandler(StorageException::class)
+    fun handleStorageException(
+        e: StorageException
+    ): ResponseEntity<ApiError> {
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(
+                ApiError(
+                    timestamp = OffsetDateTime.now(),
+                    status = 404,
+                    error = "Not Found",
+                    message = e.message ?: "File not found"
+                )
+            )
+    }
+
+    @ExceptionHandler(DocumentNotFoundException::class)
+    fun handleDocumentNotFoundException(
+        e: DocumentNotFoundException
+    ): ResponseEntity<ApiError> {
+        return ResponseEntity
+            .status(HttpStatus.NOT_FOUND)
+            .body(
+                ApiError(
+                    timestamp = OffsetDateTime.now(),
+                    status = 404,
+                    error = "Not Found",
+                    message = e.message ?: "Document not found"
+                )
+            )
+    }
 }

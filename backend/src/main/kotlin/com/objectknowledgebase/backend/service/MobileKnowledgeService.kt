@@ -30,7 +30,7 @@ class MobileKnowledgeService(
             }
     }
 
-    fun findKnowledgeObjects(
+    fun findKnowledgeObject(
         model: MlModel,
         label: String
     ): KnowledgeObject {
@@ -42,6 +42,10 @@ class MobileKnowledgeService(
                 )
             }
     }
+
+    fun findAllKnowledgeObjects(
+        model: MlModel
+    ): List<KnowledgeObject> = knowledgeObjectRepository.findByMlModel(model)
 
     fun findDocuments(
         knowledgeObject: KnowledgeObject

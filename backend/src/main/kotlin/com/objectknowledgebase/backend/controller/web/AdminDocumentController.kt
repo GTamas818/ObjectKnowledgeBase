@@ -49,8 +49,8 @@ class AdminDocumentController(
                 HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=\"${document.originalFileName}\""
             )
-            .contentLength(resource.contentLength())
-            //.contentLength(document.fileSize)
+            //.contentLength(resource.contentLength())
+            .contentLength(document.fileSize)
             .contentType(MediaType.parseMediaType(document.contentType))
             .body(resource)
     }

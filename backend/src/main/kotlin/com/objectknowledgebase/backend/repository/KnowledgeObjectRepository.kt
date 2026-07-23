@@ -16,4 +16,8 @@ interface KnowledgeObjectRepository : JpaRepository<KnowledgeObject, Long> {
         mlModel: MlModel,
         mlLabel: String
     ): Boolean
+
+    fun findByMlModel(
+        mlModel: MlModel
+    ): List<KnowledgeObject>
 }

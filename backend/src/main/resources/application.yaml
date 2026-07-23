@@ -24,3 +24,8 @@ spring:
 
 storage:
   upload-dir: ${user.home}/object-knowledge-base-uploads
+
+
+server:
+  address: 0.0.0.0
+  port: 8080

@@ -1,0 +1,117 @@
+import { useState } from "react";
+import {
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    TextField,
+    Stack
+} from "@mui/material";
+
+import type { MlModelResponse } from "../../api/mlModelApi";
+import { updateMlModel } from "../../api/mlModelApi";
+
+interface Props {
+    open: boolean;
+    model: MlModelResponse | null;
+    onClose: () => void;
+    onUpdated: () => void;
+}
+
+interface FormState {
+    name: string;
+    version: string;
+    description?: string;
+}
+
+export default function EditMlModelDialog({
+    open,
+    model,
+    onClose,
+    onUpdated
+}: Props) {
+
+    const createInitialFormState = (currentModel: MlModelResponse | null): FormState => ({
+        name: currentModel?.name ?? "",
+        version: currentModel?.version ?? "",
+        description: currentModel?.description ?? ""
+    });
+
+    const [form, setForm] = useState<FormState>(() => createInitialFormState(model));
+    const dialogKey = open && model ? `model-${model.id}` : "closed";
+
+    async function handleSave() {
+
+        if (!model) return;
+
+        try {
+
+            await updateMlModel(model.id, {
+                name: form.name,
+                version: form.version,
+                description: form.description
+            });
+
+            onUpdated();
+            onClose();
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+    return (
+        <Dialog key={dialogKey} open={open} onClose={onClose} fullWidth>
+
+            <DialogTitle>
+                Edit ML Model
+            </DialogTitle>
+
+            <DialogContent>
+
+                <Stack spacing={2} sx={{ mt: 1 }}>
+
+                    <TextField
+                        label="Name"
+                        value={form.name}
+                        onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                    />
+
+                    <TextField
+                        label="Version"
+                        value={form.version}
+                        onChange={(e) => setForm((prev) => ({ ...prev, version: e.target.value }))}
+                    />
+
+                    <TextField
+                        label="Description"
+                        value={form.description}
+                        onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+                    />
+
+                </Stack>
+
+            </DialogContent>
+
+            <DialogActions>
+
+                <Button onClick={onClose}>
+                    Cancel
+                </Button>
+
+                <Button
+                    variant="contained"
+                    onClick={handleSave}
+                >
+                    Save
+                </Button>
+
+            </DialogActions>
+
+        </Dialog>
+    );
+}

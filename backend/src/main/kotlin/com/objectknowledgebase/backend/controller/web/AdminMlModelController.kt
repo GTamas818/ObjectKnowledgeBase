@@ -1,6 +1,7 @@
 package com.objectknowledgebase.backend.controller.web
 
 import com.objectknowledgebase.backend.dto.request.CreateMlModelRequest
+import com.objectknowledgebase.backend.dto.request.UpdateMlModelRequest
 import com.objectknowledgebase.backend.dto.response.MlModelResponse
 import com.objectknowledgebase.backend.mapper.MlModelMapper
 import com.objectknowledgebase.backend.service.MlModelService
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -42,6 +44,16 @@ class AdminMlModelController(
         @Valid @RequestBody request: CreateMlModelRequest
     ): MlModelResponse {
         val mlModel = service.create(request)
+        return mapper.toResponse(mlModel)
+    }
+
+    @PutMapping("/{id}")
+    fun update(
+        @PathVariable id: Long,
+        @Valid @RequestBody request: UpdateMlModelRequest
+    ): MlModelResponse {
+        val mlModel = service.update(id, request)
+
         return mapper.toResponse(mlModel)
     }
 

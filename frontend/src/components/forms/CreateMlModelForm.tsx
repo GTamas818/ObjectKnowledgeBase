@@ -1,0 +1,101 @@
+import { useState } from "react";
+import {
+    Button,
+    TextField,
+    Stack
+} from "@mui/material";
+
+import {
+    createMlModel
+} from "../../api/mlModelApi";
+
+
+interface Props {
+    onCreated: () => void;
+}
+
+
+export default function CreateMlModelForm({ onCreated }: Props) {
+
+    const [name, setName] = useState("");
+    const [version, setVersion] = useState("");
+    const [description, setDescription] = useState("");
+
+
+    async function handleSubmit(
+        event: React.FormEvent
+    ) {
+        event.preventDefault();
+
+        try {
+
+            await createMlModel({
+                name,
+                version,
+                description
+            });
+
+
+            setName("");
+            setVersion("");
+            setDescription("");
+
+            onCreated();
+
+        } catch (error) {
+
+            console.error(
+                "Failed to create ML model",
+                error
+            );
+
+        }
+    }
+
+
+    return (
+
+        <form onSubmit={handleSubmit}>
+
+            <Stack spacing={2}>
+
+                <TextField
+                    label="Name"
+                    value={name}
+                    onChange={(e) =>
+                        setName(e.target.value)
+                    }
+                />
+
+
+                <TextField
+                    label="Version"
+                    value={version}
+                    onChange={(e) =>
+                        setVersion(e.target.value)
+                    }
+                />
+
+
+                <TextField
+                    label="Description"
+                    value={description}
+                    onChange={(e) =>
+                        setDescription(e.target.value)
+                    }
+                />
+
+
+                <Button
+                    type="submit"
+                    variant="contained"
+                >
+                    Create
+                </Button>
+
+            </Stack>
+
+        </form>
+
+    );
+}

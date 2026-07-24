@@ -1,6 +1,7 @@
 package com.objectknowledgebase.backend.service
 
 import com.objectknowledgebase.backend.dto.request.CreateMlModelRequest
+import com.objectknowledgebase.backend.dto.request.UpdateMlModelRequest
 import com.objectknowledgebase.backend.entity.MlModel
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
@@ -40,6 +41,24 @@ class MlModelService(
         )
 
         return repository.save(mlModel)
+    }
+
+    fun update(
+        id: Long,
+        request: UpdateMlModelRequest
+    ): MlModel {
+        val model = repository.findById(id)
+            .orElseThrow {
+                ModelNotFoundException(
+                    "Ml model with id '$id' was not found."
+                )
+            }
+
+        model.name = request.name
+        model.version = request.version
+        model.description = request.description
+
+        return repository.save(model)
     }
 
     fun delete(id: Long) {

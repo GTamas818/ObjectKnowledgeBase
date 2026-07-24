@@ -23,13 +23,13 @@ class MlModel(
     //val knowledgeObjects: List<KnowledgeObject>,
 
     @Column(nullable = false, length = 100)
-    val name: String,
+    var name: String,
 
     @Column(nullable = false, length = 50)
-    val version: String,
+    var version: String,
 
     @Column(columnDefinition = "TEXT")
-    val description: String? = null,
+    var description: String? = null,
 
     @Column(nullable = false)
     val createdAt: OffsetDateTime = OffsetDateTime.now()

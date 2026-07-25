@@ -30,6 +30,12 @@ import MlModelsTable from "../../components/tables/MlModelsTable";
 import EditMlModelDialog from "../../components/dialogs/EditMlModelDialog";
 
 
+import AppSnackbar from "../../components/common/AppSnackbar";
+
+
+import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
+
+
 export default function MlModelsPage() {
 
 
@@ -47,8 +53,32 @@ export default function MlModelsPage() {
         useState(false);
 
 
+    
+    const [loading, setLoading] =
+        useState(false);
+
+
+
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: "",
+        severity: "success" as "success" | "error" | "warning" | "info"
+    });
+
+
+
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+
+
+    const [modelToDelete, setModelToDelete] =
+        useState<MlModelResponse | null>(null);
+
+
 
     const loadModels = useCallback(async () => {
+
+        setLoading(true);
 
         try {
 
@@ -59,6 +89,10 @@ export default function MlModelsPage() {
         } catch(error) {
 
             console.error(error);
+
+        } finally {
+
+            setLoading(false);
 
         }
 
@@ -76,22 +110,46 @@ export default function MlModelsPage() {
 
 
     async function handleDelete(
-        id: number
+        model: MlModelResponse
     ) {
 
-        if(!confirm("Are you sure you want to delete this model?")) {
-            return;
-        }
+        setModelToDelete(model);
+
+        setDeleteDialogOpen(true);
+    }
+
+
+
+    async function confirmDelete() {
+
+        if (!modelToDelete) return;
 
         try {
 
-            await deleteMlModel(id);
+            await deleteMlModel(modelToDelete.id);
 
             await loadModels();
+
+            setSnackbar({
+                open: true,
+                severity: "success",
+                message: "ML model deleted successfully."
+            });
 
         } catch(error) {
 
             console.error(error);
+
+            setSnackbar({
+                open: true,
+                severity: "error",
+                message: "Failed to delete ML model."
+            });
+
+        } finally {
+
+            setDeleteDialogOpen(false);
+            setModelToDelete(null);
 
         }
 
@@ -141,9 +199,26 @@ export default function MlModelsPage() {
                 ML Models
             </Typography>
 
-            <CreateMlModelForm onCreated={loadModels} />
+            <CreateMlModelForm
+                onCreated={loadModels}
+                onSuccess={() => {
+                    setSnackbar({
+                        open: true,
+                        severity: "success",
+                        message: "ML model created successfully."
+                    });
+                }}
+                onError={() => {
+                    setSnackbar({
+                        open: true,
+                        severity: "error",
+                        message: "Failed to create ML model."
+                    });
+                }}
+            />
 
             <MlModelsTable
+                loading={loading}
                 models={models}
                 onDelete={handleDelete}
                 onEdit={handleEdit}
@@ -154,6 +229,45 @@ export default function MlModelsPage() {
                 model={selectedModel}
                 onClose={() => setDialogOpen(false)}
                 onUpdated={loadModels}
+                onSuccess={() => {
+                    setSnackbar({
+                        open: true,
+                        severity: "success",
+                        message: "ML model updated successfully."
+                    });
+                }}
+                onError={() => {
+                    setSnackbar({
+                        open: true,
+                        severity: "error",
+                        message: "Failed to update ML model."
+                    });
+                }}
+            />
+
+            <ConfirmDeleteDialog
+                open={deleteDialogOpen}
+                title="Delete ML Model"
+                message={
+                    modelToDelete
+                        ? `Are you sure you want to delete the model "${modelToDelete.name}"?`
+                        : "Are you sure you want to delete this model?"
+                }
+                onCancel={() => {
+                    setDeleteDialogOpen(false);
+                    setModelToDelete(null);
+                }}
+                onConfirm={confirmDelete}
+            />
+
+            <AppSnackbar
+                open={snackbar.open}
+                message={snackbar.message}
+                severity={snackbar.severity}
+                onClose={() => setSnackbar(prev =>({
+                    ...prev,
+                    open: false
+                }))}
             />
         </>
     );

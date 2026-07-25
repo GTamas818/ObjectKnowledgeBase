@@ -12,10 +12,12 @@ import {
 
 interface Props {
     onCreated: () => void;
+    onSuccess: () => void;
+    onError: () => void;
 }
 
 
-export default function CreateMlModelForm({ onCreated }: Props) {
+export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Props) {
 
     const [name, setName] = useState("");
     const [version, setVersion] = useState("");
@@ -41,6 +43,7 @@ export default function CreateMlModelForm({ onCreated }: Props) {
             setDescription("");
 
             onCreated();
+            onSuccess();
 
         } catch (error) {
 
@@ -48,6 +51,8 @@ export default function CreateMlModelForm({ onCreated }: Props) {
                 "Failed to create ML model",
                 error
             );
+
+            onError();
 
         }
     }

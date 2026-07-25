@@ -3,12 +3,14 @@ import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import type { MlModelResponse } from "../../api/mlModelApi";
 
 interface Props {
+    loading: boolean;
     models: MlModelResponse[];
-    onDelete: (id: number) => void;
+    onDelete: (model: MlModelResponse) => void;
     onEdit: (model: MlModelResponse) => void;
 }
 
 export default function MlModelsTable({
+    loading,
     models,
     onEdit,
     onDelete
@@ -57,7 +59,7 @@ export default function MlModelsTable({
                         color="error"
                         variant="contained"
                         size="small"
-                        onClick={() => onDelete(params.row.id)}
+                        onClick={() => onDelete(params.row)}
                     >
                         Delete
                     </Button>
@@ -69,6 +71,7 @@ export default function MlModelsTable({
     return (
         <div style={{ height: 500, width: "100%", marginTop: 30 }}>
             <DataGrid
+                loading={loading}
                 rows={models}
                 columns={columns}
                 getRowId={(row) => row.id}

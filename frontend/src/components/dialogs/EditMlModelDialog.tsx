@@ -17,6 +17,8 @@ interface Props {
     model: MlModelResponse | null;
     onClose: () => void;
     onUpdated: () => void;
+    onSuccess: () => void;
+    onError: () => void;
 }
 
 interface FormState {
@@ -29,7 +31,9 @@ export default function EditMlModelDialog({
     open,
     model,
     onClose,
-    onUpdated
+    onUpdated,
+    onSuccess,
+    onError
 }: Props) {
 
     const createInitialFormState = (currentModel: MlModelResponse | null): FormState => ({
@@ -54,11 +58,14 @@ export default function EditMlModelDialog({
             });
 
             onUpdated();
+            onSuccess();
             onClose();
 
         } catch (error) {
 
             console.error(error);
+
+            onError();
 
         }
 

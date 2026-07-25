@@ -2,7 +2,9 @@ import { useState } from "react";
 import {
     Button,
     TextField,
-    Stack
+    Stack,
+    Paper,
+    Typography
 } from "@mui/material";
 
 import {
@@ -60,9 +62,17 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
 
     return (
 
-        <form onSubmit={handleSubmit}>
+        <Paper sx={{ p: 2, mb: 3 }}>
 
-            <Stack spacing={2}>
+            <Typography variant="h6">
+                Create ML Model
+            </Typography>
+
+            <Stack
+                spacing={2}
+                component="form"
+                onSubmit={handleSubmit}
+            >
 
                 <TextField
                     label="Name"
@@ -72,7 +82,6 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                     }
                 />
 
-
                 <TextField
                     label="Version"
                     value={version}
@@ -81,7 +90,6 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                     }
                 />
 
-
                 <TextField
                     label="Description"
                     value={description}
@@ -89,7 +97,6 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                         setDescription(e.target.value)
                     }
                 />
-
 
                 <Button
                     type="submit"
@@ -100,7 +107,8 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
 
             </Stack>
 
-        </form>
+        </Paper>
 
     );
+    
 }

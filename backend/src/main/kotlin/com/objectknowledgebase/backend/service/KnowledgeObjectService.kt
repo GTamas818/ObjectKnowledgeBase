@@ -1,6 +1,7 @@
 package com.objectknowledgebase.backend.service
 
 import com.objectknowledgebase.backend.dto.request.CreateKnowledgeObjectRequest
+import com.objectknowledgebase.backend.dto.request.UpdateKnowledgeObjectRequest
 import com.objectknowledgebase.backend.entity.KnowledgeObject
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
@@ -48,6 +49,32 @@ class KnowledgeObjectService(
             displayName = request.displayName,
             description = request.description
         )
+
+        return knowledgeObjectRepository.save(knowledgeObject)
+    }
+
+    fun update(
+        id: Long,
+        request: UpdateKnowledgeObjectRequest
+    ): KnowledgeObject {
+        val knowledgeObject = knowledgeObjectRepository.findById(id)
+            .orElseThrow {
+                KnowledgeObjectNotFoundException(
+                    "Knowledge object with id '$id' was not found."
+                )
+            }
+
+        val mlModel = mlModelRepository.findById(request.mlModelId)
+            .orElseThrow {
+                ModelNotFoundException(
+                    "ML model with id '${request.mlModelId}' was not found."
+                )
+            }
+
+        knowledgeObject.mlModel = mlModel
+        knowledgeObject.mlLabel = request.mlLabel
+        knowledgeObject.displayName = request.displayName
+        knowledgeObject.description = request.description
 
         return knowledgeObjectRepository.save(knowledgeObject)
     }

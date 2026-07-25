@@ -1,6 +1,7 @@
 package com.objectknowledgebase.backend.controller.web
 
 import com.objectknowledgebase.backend.dto.request.CreateKnowledgeObjectRequest
+import com.objectknowledgebase.backend.dto.request.UpdateKnowledgeObjectRequest
 import com.objectknowledgebase.backend.dto.response.KnowledgeObjectResponse
 import com.objectknowledgebase.backend.dto.response.MlModelResponse
 import com.objectknowledgebase.backend.mapper.KnowledgeObjectMapper
@@ -40,6 +41,16 @@ class AdminKnowledgeObjectController(
         @Valid @RequestBody request: CreateKnowledgeObjectRequest
     ): KnowledgeObjectResponse {
         val knowledgeObject = service.create(request)
+        return mapper.toResponse(knowledgeObject)
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    fun update(
+        @PathVariable id: Long,
+        @Valid @RequestBody request: UpdateKnowledgeObjectRequest
+    ): KnowledgeObjectResponse {
+        val knowledgeObject = service.update(id, request)
         return mapper.toResponse(knowledgeObject)
     }
 

@@ -1,24 +1,5 @@
+import type { MlModelResponse, CreateMlModelRequest, UpdateMlModelRequest } from "../types/mlModel";
 import api from "./axios";
-
-export interface MlModelResponse {
-    id: number;
-    name: string;
-    version: string;
-    description: string | null;
-}
-
-export interface CreateMlModelRequest {
-    name: string;
-    version: string;
-    description?: string;
-}
-
-export interface UpdateMlModelRequest {
-    name: string;
-    version: string;
-    description?: string;
-}
-
 
 export async function getMlModels(): Promise<MlModelResponse[]> {
     const response = await api.get<MlModelResponse[]>("/admin/models");

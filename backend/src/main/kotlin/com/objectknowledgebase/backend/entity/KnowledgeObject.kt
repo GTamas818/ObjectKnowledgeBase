@@ -21,16 +21,16 @@ class KnowledgeObject(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ml_model_id", nullable = false)
-    val mlModel: MlModel,
+    var mlModel: MlModel,
 
     @Column(name = "ml_label", nullable = false, length = 255)
-    val mlLabel: String,
+    var mlLabel: String,
 
     @Column(name = "display_name", nullable = false, length = 255)
-    val displayName: String,
+    var displayName: String,
 
     @Column(columnDefinition = "TEXT")
-    val description: String? = null,
+    var description: String? = null,
 
     @Column(nullable = false)
     val createdAt: OffsetDateTime = OffsetDateTime.now(),

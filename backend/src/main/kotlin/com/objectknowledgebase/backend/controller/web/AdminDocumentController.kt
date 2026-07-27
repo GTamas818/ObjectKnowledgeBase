@@ -55,6 +55,16 @@ class AdminDocumentController(
             .body(resource)
     }
 
+    @GetMapping("/{id}/preview")
+    fun preview(@PathVariable id: Long): ResponseEntity<Resource> {
+        val resource = service.download(id)
+        val document = service.findById(id)
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(document.contentType))
+            .body(resource)
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {

@@ -7,6 +7,7 @@ import DocumentsTable from "../../components/tables/DocumentsTable";
 import UploadDocumentForm from "../../components/forms/UploadDocumentForm";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
+import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
 
 export default function KnowledgeObjectDocumentsPage() {
 
@@ -31,7 +32,17 @@ export default function KnowledgeObjectDocumentsPage() {
     
     const [deleteDialogOpen, setDeleteDialogOpen] =
         useState(false)
-    
+
+
+
+    const [previewDocument, setPreviewDocument] =
+        useState<DocumentResponse | null>(null)
+
+
+
+    const [previewDialogOpen, setPreviewDialogOpen] =
+        useState(false)
+
     
     
     const [snackbar, setSnackbar] = useState({
@@ -112,6 +123,17 @@ export default function KnowledgeObjectDocumentsPage() {
 
     }
 
+
+
+    function handlePreview(
+        document: DocumentResponse
+    ) {
+
+        setPreviewDocument(document);
+        setPreviewDialogOpen(true);
+
+    }
+    
 
 
     async function confirmDelete() {
@@ -227,8 +249,18 @@ export default function KnowledgeObjectDocumentsPage() {
             <DocumentsTable
                 documents={documents}
                 loading={loading}
+                onPreviewDocument={handlePreview}
                 onDownloadDocument={handleDownload}
                 onDeleteDocument={handleDelete}
+            />
+
+            <DocumentPreviewDialog
+                open={previewDialogOpen}
+                document={previewDocument}
+                onClose={() => {
+                    setPreviewDialogOpen(false);
+                    setPreviewDocument(null);
+                }}
             />
 
             <ConfirmDeleteDialog

@@ -87,6 +87,12 @@ export async function downloadDocument(
 
 }
 
+export function getPreviewUrl(
+    id: number
+): string {
+    return `${api.defaults.baseURL}/admin/documents/${id}/preview`;
+}
+
 export async function deleteDocument(
     id: number
 ): Promise<void> {

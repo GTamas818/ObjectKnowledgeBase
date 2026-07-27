@@ -1,10 +1,16 @@
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import type { DocumentResponse } from "../../types/document";
 import { Button } from "@mui/material";
+import {
+    Delete as DeleteIcon,
+    Download as DownloadIcon,
+    Preview as PreviewIcon
+} from "@mui/icons-material";
 
 interface Props {
     documents: DocumentResponse[];
     loading: boolean;
+    onPreviewDocument: (document: DocumentResponse) => void;
     onDownloadDocument: (document: DocumentResponse) => void;
     onDeleteDocument: (document: DocumentResponse) => void;
 }
@@ -12,6 +18,7 @@ interface Props {
 export default function DocumentsTable({
     documents,
     loading,
+    onPreviewDocument,
     onDownloadDocument,
     onDeleteDocument
 }: Props) {
@@ -57,7 +64,7 @@ export default function DocumentsTable({
         {
             field: "actions",
             headerName: "Actions",
-            width: 220,
+            width: 225,
             sortable: false,
             filterable: false,
             align: "center",
@@ -78,12 +85,24 @@ export default function DocumentsTable({
 
                     <Button
                         size="small"
+                        variant="outlined"
+                        onClick={() =>
+                            onPreviewDocument(params.row)
+                        }
+                        aria-label="Preview document"
+                    >
+                        <PreviewIcon />
+                    </Button>
+
+                    <Button
+                        size="small"
                         variant="contained"
                         onClick={() =>
                             onDownloadDocument(params.row)
                         }
+                        aria-label="Download document"
                     >
-                        Download
+                        <DownloadIcon />
                     </Button>
 
                     <Button
@@ -93,8 +112,9 @@ export default function DocumentsTable({
                         onClick={() =>
                             onDeleteDocument(params.row)
                         }
+                        aria-label="Delete document"
                     >
-                        Delete
+                        <DeleteIcon />
                     </Button>
 
                 </div>

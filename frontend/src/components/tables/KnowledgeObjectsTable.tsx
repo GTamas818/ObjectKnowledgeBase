@@ -1,6 +1,7 @@
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
 import type { KnowledgeObjectResponse } from "../../types/knowledgeObject";
 import { Button } from "@mui/material";
+import { useNavigate } from "react-router";
 
 interface Props {
     loading: boolean;
@@ -15,6 +16,8 @@ export default function KnowledgeObjectsTable({
     onEdit,
     onDelete
 }: Props) {
+
+    const navigate = useNavigate();
 
     const columns: GridColDef[] = [
         {
@@ -50,17 +53,28 @@ export default function KnowledgeObjectsTable({
         {
             field: "actions",
             headerName: "Actions",
-            width: 200,
+            width: 280,
             sortable: false,
-
+            align: "center",
+            headerAlign: "center",
             
             renderCell: (params) => (
-                <>
+                
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        width: "100%",
+                        height: "100%"
+                    }}
+                >
+
                     <Button
                         size="small"
                         variant="contained"
                         onClick={() => onEdit(params.row)}
-                        sx={{ mr: 1 }}
                     >
                         Edit
                     </Button>
@@ -73,7 +87,21 @@ export default function KnowledgeObjectsTable({
                     >
                         Delete
                     </Button>
-                </>
+
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() =>
+                            navigate(
+                                `/knowledge-objects/${params.row.id}/documents`
+                            )
+                        }
+                    >
+                        Documents
+                    </Button>
+
+                </div>
+                    
             )
         }
     ];

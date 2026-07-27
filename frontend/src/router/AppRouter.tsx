@@ -10,7 +10,9 @@ export default function AppRouter() {
       <Route path="/" element={<DashboardPage />} />
       <Route path="/ml-models" element={<MlModelsPage />} />
       <Route path="/knowledge-objects" element={<KnowledgeObjectsPage />} />
-      <Route path="/documents" element={<DocumentsPage />} />
+      <Route path="/knowledge-objects/:knowledgeObjectId/documents" element={<DocumentsPage />} />
     </Routes>
   )
 }
+
+//      <Route path="/documents" element={<DocumentsPage />} />

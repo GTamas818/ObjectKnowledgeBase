@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
-import type { MlModelResponse } from "../../api/mlModelApi";
+import type { MlModelResponse } from "../../types/mlModel";
 
 interface Props {
     loading: boolean;
@@ -41,16 +41,28 @@ export default function MlModelsTable({
         {
             field: "actions",
             headerName: "Actions",
-            width: 200,
+            width: 180,
             sortable: false,
+            align: "center",
+            headerAlign: "center",
 
             renderCell: (params) => (
-                <>
+
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        width: "100%",
+                        height: "100%"
+                    }}
+                >
+
                     <Button
                         size="small"
                         variant="contained"
                         onClick={() => onEdit(params.row)}
-                        sx={{ mr: 1 }}
                     >
                         Edit
                     </Button>
@@ -63,7 +75,9 @@ export default function MlModelsTable({
                     >
                         Delete
                     </Button>
-                </>
+
+                </div>
+
             )
         }
     ];

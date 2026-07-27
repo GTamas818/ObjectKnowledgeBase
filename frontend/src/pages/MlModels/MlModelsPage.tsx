@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import type {
     MlModelResponse
-} from "../../api/mlModelApi";
+} from "../../types/mlModel";
 
 
 import {

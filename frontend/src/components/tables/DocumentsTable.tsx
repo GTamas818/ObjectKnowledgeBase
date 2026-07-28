@@ -41,7 +41,7 @@ export default function DocumentsTable({
                 {
                     field: "knowledgeObjectName",
                     headerName: "Knowledge Object",
-                    flex: 2,
+                    flex: 1,
                     renderCell: (params: GridRenderCellParams<DocumentResponse>) => (
                         <Link
                             component="button"
@@ -65,7 +65,7 @@ export default function DocumentsTable({
         {
             field: "fileSize",
             headerName: "Size",
-            width: 120,
+            width: 110,
             valueFormatter: (value) => {
 
                 const bytes = value as number;
@@ -85,7 +85,7 @@ export default function DocumentsTable({
         {
             field: "uploadedAt",
             headerName: "Uploaded",
-            flex: 1,
+            width: 110,
             valueFormatter: (value) =>
                 new Date(value as string).toLocaleString()
         },

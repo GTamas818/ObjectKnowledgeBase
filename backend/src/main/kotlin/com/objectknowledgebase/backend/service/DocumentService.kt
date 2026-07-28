@@ -29,7 +29,12 @@ class DocumentService(
 
         if (request.file.contentType !in listOf(
                 "application/pdf",
-                "text/plain"
+                "text/plain",
+                "image/png",
+                "image/jpeg",
+                "image/jpg",
+                "image/gif",
+                "image/webp"
             )
         ) {
             throw StorageException("File type '${request.file.contentType}' is not supported.")

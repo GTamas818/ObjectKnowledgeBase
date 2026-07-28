@@ -39,6 +39,15 @@ class AdminDocumentController(
         return ResponseEntity.ok(mapper.toResponse(document))
     }
 
+    @GetMapping
+    @Transactional(readOnly = true)
+    fun findAll(): ResponseEntity<List<DocumentResponse>> {
+        val documents = service.findAll()
+        return ResponseEntity.ok(
+            mapper.toResponseList(documents)
+        )
+    }
+
     @GetMapping("/{id}/download")
     fun download(@PathVariable id: Long): ResponseEntity<Resource> {
         val resource = service.download(id)

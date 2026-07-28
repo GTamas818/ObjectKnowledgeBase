@@ -1,6 +1,7 @@
-import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import type { DocumentResponse } from "../../types/document";
-import { Button } from "@mui/material";
+import { Button, Link } from "@mui/material";
+import { useNavigate } from "react-router";
 import {
     Delete as DeleteIcon,
     Download as DownloadIcon,
@@ -10,18 +11,24 @@ import {
 interface Props {
     documents: DocumentResponse[];
     loading: boolean;
+    showKnowledgeObject: boolean;
     onPreviewDocument: (document: DocumentResponse) => void;
     onDownloadDocument: (document: DocumentResponse) => void;
-    onDeleteDocument: (document: DocumentResponse) => void;
+    onDeleteDocument?: (document: DocumentResponse) => void;
 }
 
 export default function DocumentsTable({
     documents,
     loading,
+    showKnowledgeObject,
     onPreviewDocument,
     onDownloadDocument,
     onDeleteDocument
 }: Props) {
+
+    const navigate = useNavigate();
+    const showKnowledgeObjectColumn = showKnowledgeObject;
+    const showDeleteButton = !showKnowledgeObjectColumn && Boolean(onDeleteDocument);
 
     const columns: GridColDef<DocumentResponse>[] = [
         {
@@ -29,6 +36,27 @@ export default function DocumentsTable({
             headerName: "File Name",
             flex: 2
         },
+        ...(showKnowledgeObjectColumn
+            ? [
+                {
+                    field: "knowledgeObjectName",
+                    headerName: "Knowledge Object",
+                    flex: 2,
+                    renderCell: (params: GridRenderCellParams<DocumentResponse>) => (
+                        <Link
+                            component="button"
+                            variant="body2"
+                            onClick={() =>
+                                navigate(`/knowledge-objects/${params.row.knowledgeObjectId}/documents`)
+                            }
+                            sx={{ cursor: "pointer" }}
+                        >
+                            {params.value as string}
+                        </Link>
+                    )
+                }
+            ]
+            : []),
         {
             field: "contentType",
             headerName: "Content Type",
@@ -64,7 +92,7 @@ export default function DocumentsTable({
         {
             field: "actions",
             headerName: "Actions",
-            width: 225,
+            width: showDeleteButton ? 225 : 155,
             sortable: false,
             filterable: false,
             align: "center",
@@ -105,17 +133,19 @@ export default function DocumentsTable({
                         <DownloadIcon />
                     </Button>
 
-                    <Button
-                        size="small"
-                        color="error"
-                        variant="contained"
-                        onClick={() =>
-                            onDeleteDocument(params.row)
-                        }
-                        aria-label="Delete document"
-                    >
-                        <DeleteIcon />
-                    </Button>
+                    {showDeleteButton && (
+                        <Button
+                            size="small"
+                            color="error"
+                            variant="contained"
+                            onClick={() =>
+                                onDeleteDocument?.(params.row)
+                            }
+                            aria-label="Delete document"
+                        >
+                            <DeleteIcon />
+                        </Button>
+                    )}
 
                 </div>
                 

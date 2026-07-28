@@ -69,6 +69,11 @@ class DocumentService(
     }
 
     @Transactional(readOnly = true)
+    fun findAll(): List<Document> {
+        return documentRepository.findAll()
+    }
+
+    @Transactional(readOnly = true)
     fun download(id: Long): Resource {
         val document = findById(id)
         return storageService.load(document.storedFileName)

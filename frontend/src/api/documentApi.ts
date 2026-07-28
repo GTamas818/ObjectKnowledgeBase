@@ -87,6 +87,17 @@ export async function downloadDocument(
 
 }
 
+export async function getDocuments() {
+
+    const response =
+        await api.get<DocumentResponse[]>(
+            "admin/documents"
+        );
+
+    return response.data;
+
+}
+
 export function getPreviewUrl(
     id: number
 ): string {

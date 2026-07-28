@@ -11,6 +11,7 @@ class DocumentMapper {
         return DocumentResponse(
             id = document.id,
             knowledgeObjectId = document.knowledgeObject.id,
+            knowledgeObjectName = document.knowledgeObject.displayName,
             fileName = document.originalFileName,
             contentType = document.contentType,
             fileSize = document.fileSize,

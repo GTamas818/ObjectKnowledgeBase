@@ -13,4 +13,6 @@ interface DocumentRepository : JpaRepository<Document, Long> {
     fun findAllByKnowledgeObjectId(
         knowledgeObjectId: Long
     ): List<Document>
+
+    fun findTop5ByOrderByUploadedAtDesc(): List<Document>
 }

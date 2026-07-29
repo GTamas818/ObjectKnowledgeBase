@@ -75,4 +75,10 @@ class LocalStorageService(
 
         Files.deleteIfExists(targetPath)
     }
+
+    override fun isAvailable(): Boolean {
+        return Files.exists(uploadPath)
+                && Files.isDirectory(uploadPath)
+                && Files.isWritable(uploadPath)
+    }
 }

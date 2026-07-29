@@ -10,4 +10,6 @@ interface StorageService {
     fun load(fileName: String): Resource
 
     fun delete(fileName: String)
+
+    fun isAvailable(): Boolean
 }

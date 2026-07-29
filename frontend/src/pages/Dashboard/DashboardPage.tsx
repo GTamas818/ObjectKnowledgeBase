@@ -1,17 +1,203 @@
-import { Typography, Paper, Box } from '@mui/material'
+import { Button, Grid, Link, Paper, Typography } from "@mui/material";
+import {
+    Description as DescriptionIcon,
+    Download as DownloadIcon,
+    Inventory2 as Inventory2Icon,
+    Preview as PreviewIcon,
+    Psychology as PsychologyIcon
+} from "@mui/icons-material";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { getDashboard, type DashboardResponse } from "../../api/dashboardApi";
+import StatisticCard from "../../components/dashboard/StatisticCard";
+import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
+import type { DocumentResponse } from "../../types/document";
+import { downloadDocument } from "../../api/documentApi";
+import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
+import StatusCard from "../../components/dashboard/StatusCard";
 
 export default function DashboardPage() {
-  return (
-    <Paper sx={{ p: 4 }}>
-      <Typography variant="h4" gutterBottom>
-        Dashboard
-      </Typography>
+    const navigate = useNavigate();
+    const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
+    const [previewDocument, setPreviewDocument] = useState<DocumentResponse | null>(null);
+    const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
 
-      <Box sx={{ mt: 2 }}>
-        <Typography>
-          Welcome to the Object Knowledge Base administration panel.
-        </Typography>
-      </Box>
-    </Paper>
-  )
+    useEffect(() => {
+        getDashboard()
+            .then(setDashboard)
+            .catch(console.error);
+    }, []);
+
+    async function handleDownload(document: DocumentResponse) {
+        try {
+            await downloadDocument(document.id);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function handlePreview(document: DocumentResponse) {
+        setPreviewDocument(document);
+        setPreviewDialogOpen(true);
+    }
+
+    const columns: GridColDef<DocumentResponse>[] = [
+        {
+            field: "fileName",
+            headerName: "File Name",
+            flex: 2
+        },
+        {
+            field: "knowledgeObjectName",
+            headerName: "Knowledge Object",
+            flex: 1,
+            renderCell: (params: GridRenderCellParams<DocumentResponse>) => (
+                        <Link
+                            component="button"
+                            variant="body2"
+                            onClick={() =>
+                                navigate(`/knowledge-objects/${params.row.knowledgeObjectId}/documents`)
+                            }
+                            sx={{ cursor: "pointer" }}
+                        >
+                            {params.value as string}
+                        </Link>
+                    )
+        },
+        {
+            field: "uploadedAt",
+            headerName: "Uploaded",
+            flex: 1,
+            valueFormatter: (value) =>
+                new Date(value as string).toLocaleString()
+        },
+        {
+            field: "actions",
+            headerName: "Actions",
+            width: 155,
+            sortable: false,
+            filterable: false,
+            align: "center",
+            headerAlign: "center",
+
+            renderCell: (params) => (
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        width: "100%",
+                        height: "100%"
+                    }}
+                >
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => handlePreview(params.row)}
+                        aria-label="Preview document"
+                    >
+                        <PreviewIcon />
+                    </Button>
+
+                    <Button
+                        size="small"
+                        variant="contained"
+                        onClick={() => handleDownload(params.row)}
+                        aria-label="Download document"
+                    >
+                        <DownloadIcon />
+                    </Button>
+                </div>
+            )
+        }
+    ];
+
+    return (
+        <Paper sx={{ p: 4 }}>
+            <Typography variant="h4" gutterBottom>
+                Dashboard
+            </Typography>
+
+            <Grid container spacing={3} sx={{ mt: 1 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatisticCard
+                        title="ML Models"
+                        value={dashboard?.mlModelCount ?? 0}
+                        icon={<PsychologyIcon fontSize="large" />}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatisticCard
+                        title="Knowledge Objects"
+                        value={dashboard?.knowledgeObjectCount ?? 0}
+                        icon={<Inventory2Icon fontSize="large" />}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatisticCard
+                        title="Documents"
+                        value={dashboard?.documentCount ?? 0}
+                        icon={<DescriptionIcon fontSize="large" />}
+                    />
+                </Grid>
+            </Grid>
+
+            <Grid container spacing={3} sx={{ mt: 2 }}>
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatusCard
+                        title="Backend"
+                        isOnline={dashboard?.backend}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatusCard
+                        title="Database"
+                        isOnline={dashboard?.database}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, md: 4 }}>
+                    <StatusCard
+                        title="Storage"
+                        isOnline={dashboard?.storage}
+                    />
+                </Grid>
+            </Grid>
+
+            <Typography variant="h6" sx={{ mt: 4, mb: 2 }}>
+                Recent Documents
+            </Typography>
+
+            <Paper sx={{ p: 2, backgroundColor: "#eaf4ff" }}>
+                <DataGrid
+                    rows={dashboard?.recentDocuments ?? []}
+                    columns={columns}
+                    autoHeight
+                    disableRowSelectionOnClick
+                    pageSizeOptions={[5, 10, 20]}
+                    initialState={{
+                        pagination: {
+                            paginationModel: {
+                                pageSize: 5,
+                                page: 0
+                            }
+                        }
+                    }}
+                />
+            </Paper>
+
+            <DocumentPreviewDialog
+                open={previewDialogOpen}
+                document={previewDocument}
+                onClose={() => {
+                    setPreviewDialogOpen(false);
+                    setPreviewDocument(null);
+                }}
+            />
+        </Paper>
+    );
 }

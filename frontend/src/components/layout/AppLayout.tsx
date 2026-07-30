@@ -9,6 +9,8 @@ import {
   ListItemIcon,
   ListItemText,
   Box,
+  IconButton,
+  Tooltip,
 } from '@mui/material'
 
 import {
@@ -19,6 +21,11 @@ import {
 } from '@mui/icons-material'
 
 import { useNavigate, useLocation } from 'react-router-dom'
+
+import LightModeIcon from "@mui/icons-material/LightMode";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import { useContext } from "react";
+import { ColorModeContext } from '../../theme/ColorModeContext';
 
 const drawerWidth = 240
 
@@ -37,6 +44,9 @@ export default function AppLayout({ children }: Props) {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const { mode, toggleColorMode} =
+    useContext(ColorModeContext);
+
   return (
     <Box sx={{ display: 'flex' }}>
       <AppBar
@@ -44,9 +54,18 @@ export default function AppLayout({ children }: Props) {
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       >
         <Toolbar>
-          <Typography variant="h6" noWrap component="div">
+          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
             Object Knowledge Base
           </Typography>
+
+          <Tooltip title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+            <IconButton onClick={toggleColorMode}>
+                {mode === "dark"
+                    ? <LightModeIcon />
+                    : <DarkModeIcon />
+                }
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
 
@@ -79,7 +98,14 @@ export default function AppLayout({ children }: Props) {
 
       <Box
         component="main"
-        sx={{ flexGrow: 1, p: 3, bgcolor: '#f5f7fa', minHeight: '100vh' }}
+        sx={(theme) => ({
+          flexGrow: 1,
+          p: 3,
+          bgcolor: theme.palette.mode === "light"
+            ? "#f5f7fa"
+            : "#121212",
+          minHeight: '100vh'
+        })}
       >
         <Toolbar />
         {children}

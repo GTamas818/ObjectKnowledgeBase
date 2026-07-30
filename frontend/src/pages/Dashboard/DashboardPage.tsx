@@ -172,7 +172,13 @@ export default function DashboardPage() {
                 Recent Documents
             </Typography>
 
-            <Paper sx={{ p: 2, backgroundColor: "#eaf4ff" }}>
+            <Paper sx={(theme) => ({
+                p: 2,
+                backgroundColor: theme.palette.mode === "light"
+                    ? "#eaf4ff"
+                    : "#1e293b"
+                })}
+            >
                 <DataGrid
                     rows={dashboard?.recentDocuments ?? []}
                     columns={columns}

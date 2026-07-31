@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Autocomplete,
     Button,
@@ -51,6 +51,16 @@ export default function EditKnowledgeObjectDialog({
     const dialogKey = open && model ? `knowledge-object-${model.id}` : "closed";
 
     useEffect(() => {
+
+        if (!open || !model) {
+            return;
+        }
+
+        setForm(createInitialFormState(model));
+
+    }, [open, model]);
+
+    useEffect(() => {
         async function loadModels() {
             try {
                 const data = await getMlModels();
@@ -63,7 +73,7 @@ export default function EditKnowledgeObjectDialog({
         void loadModels();
     }, []);
 
-    const selectedModel = useMemo(() => {
+    /*const selectedModel = useMemo(() => {
         if (!model || mlModels.length === 0) {
             return null;
         }
@@ -71,10 +81,34 @@ export default function EditKnowledgeObjectDialog({
         return (
             mlModels.find((candidate) => candidate.id === model.mlModelId) ?? null
         );
+    }, [model, mlModels]);*/
+
+
+    const [selectedMlModel, setSelectedMlModel] =
+        useState<MlModelResponse | null>(null);
+    
+    useEffect(() => {
+
+        if (!model) {
+
+            setSelectedMlModel(null);
+
+            return;
+
+        }
+
+        const found =
+            mlModels.find(
+                candidate => candidate.id === model.mlModelId
+            ) ?? null;
+
+        setSelectedMlModel(found);
+
     }, [model, mlModels]);
 
+
     async function handleSave() {
-        if (!model || !selectedModel) {
+        if (!model || !selectedMlModel) {
             return;
         }
 
@@ -83,7 +117,7 @@ export default function EditKnowledgeObjectDialog({
                 displayName: form.displayName,
                 mlLabel: form.mlLabel,
                 description: form.description,
-                mlModelId: selectedModel.id
+                mlModelId: selectedMlModel.id
             });
 
             onUpdated();
@@ -105,11 +139,13 @@ export default function EditKnowledgeObjectDialog({
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     <Autocomplete
                         options={mlModels}
-                        value={selectedModel}
+                        value={selectedMlModel}
                         onChange={(_, value) => {
                             if (!value) {
                                 return;
                             }
+
+                            setSelectedMlModel(value);
                         }}
                         getOptionLabel={(option) => `${option.name} ${option.version}`}
                         isOptionEqualToValue={(option, value) => option.id === value.id}

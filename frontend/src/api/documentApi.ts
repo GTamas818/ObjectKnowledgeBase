@@ -16,7 +16,8 @@ export async function getDocumentsByKnowledgeObject(
 
 export async function uploadDocument(
     knowledgeObjectId: number,
-    file: File
+    files: Array<File>,
+    onUploadProgress?: (progress: number) => void
 ): Promise<DocumentResponse> {
 
     const formData = new FormData();
@@ -26,10 +27,12 @@ export async function uploadDocument(
         knowledgeObjectId.toString()
     );
 
-    formData.append(
-        "file",
-        file
-    );
+    files.forEach(file => {
+        formData.append(
+            "files",
+            file
+        );
+    });
 
     const response = await api.post<DocumentResponse>(
         "admin/documents/upload",
@@ -37,6 +40,15 @@ export async function uploadDocument(
         {
             headers: {
                 "Content-Type": "multipart/form-data"
+            },
+            onUploadProgress: (event) => {
+                if (!event.total) {
+                    return;
+                }
+
+                const progress = Math.round((event.loaded * 100) / event.total);
+
+                onUploadProgress?.(progress);
             }
         }
     );

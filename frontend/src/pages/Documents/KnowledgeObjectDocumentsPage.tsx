@@ -228,11 +228,11 @@ export default function KnowledgeObjectDocumentsPage() {
 
                 onUploaded={loadDocuments}
 
-                onSuccess={() =>
+                onSuccess={(uploadedCount) =>
                     setSnackbar({
                         open: true,
                         severity: "success",
-                        message: "Document uploaded successfully."
+                        message: `${uploadedCount} document${uploadedCount === 1 ? "" : "s"} uploaded successfully.`
                     })
                 }
 

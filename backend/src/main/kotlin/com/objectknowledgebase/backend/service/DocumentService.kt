@@ -19,7 +19,7 @@ class DocumentService(
 ) {
 
     @Transactional
-    fun upload(request: UploadDocumentRequest): Document {
+    fun upload(request: UploadDocumentRequest): List<Document> {
         val knowledgeObject = knowledgeObjectRepository.findById(request.knowledgeObjectId)
             .orElseThrow {
                 KnowledgeObjectNotFoundException(
@@ -27,41 +27,43 @@ class DocumentService(
                 )
             }
 
-        if (request.file.contentType !in listOf(
-                "application/pdf",
-                "text/plain",
-                "image/png",
-                "image/jpeg",
-                "image/jpg",
-                "image/gif",
-                "image/webp"
-            )
-        ) {
-            throw StorageException("File type '${request.file.contentType}' is not supported.")
-        }
+        return request.files.map { file ->
+            if (file.contentType !in listOf(
+                    "application/pdf",
+                    "text/plain",
+                    "image/png",
+                    "image/jpeg",
+                    "image/jpg",
+                    "image/gif",
+                    "image/webp"
+                )
+            ) {
+                throw StorageException("File type '${file.contentType}' is not supported.")
+            }
 
-        val storedFileName = storageService.store(request.file)
+            val storedFileName = storageService.store(file)
 
-        try {
-            val document = Document(
-                knowledgeObject = knowledgeObject,
-                /*
-                originalFileName = Paths.get(
-                    request.file.originalFilename ?: "unknown"
-                ).fileName.toString()
-                */
-                originalFileName = request.file.originalFilename ?: "unknown",
-                storedFileName = storedFileName,
-                contentType = request.file.contentType ?: "application/octet-stream",
-                fileSize = request.file.size
-            )
+            try {
+                val document = Document(
+                    knowledgeObject = knowledgeObject,
+                    /*
+                    originalFileName = Paths.get(
+                        request.file.originalFilename ?: "unknown"
+                    ).fileName.toString()
+                    */
+                    originalFileName = file.originalFilename ?: "unknown",
+                    storedFileName = storedFileName,
+                    contentType = file.contentType ?: "application/octet-stream",
+                    fileSize = file.size
+                )
 
-            return documentRepository.save(document)
+                documentRepository.save(document)
 
-        } catch (e: Exception) {
-            storageService.delete(storedFileName)
+            } catch (e: Exception) {
+                storageService.delete(storedFileName)
 
-            throw StorageException("DB record could not be uploaded: ${e.message}.")
+                throw StorageException("DB record could not be uploaded: ${e.message}.")
+            }
         }
     }
 

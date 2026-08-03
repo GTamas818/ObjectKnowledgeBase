@@ -25,11 +25,11 @@ class AdminDocumentController(
     @Transactional
     fun upload(
         @RequestParam knowledgeObjectId: Long,
-        @RequestParam("file") file: MultipartFile
-    ): DocumentResponse {
-        val request = UploadDocumentRequest(knowledgeObjectId, file)
-        val document = service.upload(request)
-        return mapper.toResponse(document)
+        @RequestParam("files") files: List<MultipartFile>
+    ): ResponseEntity<List<DocumentResponse>> {
+        val request = UploadDocumentRequest(knowledgeObjectId, files)
+        val documents = service.upload(request)
+        return ResponseEntity.ok(mapper.toResponseList(documents))
     }
 
     @GetMapping("/{id}")

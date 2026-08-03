@@ -8,5 +8,5 @@ data class UploadDocumentRequest(
     val knowledgeObjectId: Long,
 
     @field:NotNull
-    val file: MultipartFile
+    val files: List<MultipartFile>
 )

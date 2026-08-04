@@ -1,12 +1,14 @@
-import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
+import { DataGrid, type GridColDef, type GridRenderCellParams, type GridRowSelectionModel, type GridRowId } from "@mui/x-data-grid";
 import type { DocumentResponse } from "../../types/document";
-import { Button, Link } from "@mui/material";
+import { Box, Button, Link, Typography } from "@mui/material";
+import ConfirmDeleteDialog from "../dialogs/ConfirmDeleteDialog";
 import { useNavigate } from "react-router";
 import {
     Delete as DeleteIcon,
     Download as DownloadIcon,
     Preview as PreviewIcon
 } from "@mui/icons-material";
+import { useState } from "react";
 
 interface Props {
     documents: DocumentResponse[];
@@ -15,6 +17,10 @@ interface Props {
     onPreviewDocument: (document: DocumentResponse) => void;
     onDownloadDocument: (document: DocumentResponse) => void;
     onDeleteDocument?: (document: DocumentResponse) => void;
+    selectedIds?: GridRowSelectionModel;
+    onSelectedIdsChange?: (selectedIds: GridRowSelectionModel) => void;
+    onBulkDownloadDocuments?: (documents: DocumentResponse[]) => void;
+    onBulkDeleteDocuments?: (documents: DocumentResponse[]) => void;
 }
 
 export default function DocumentsTable({
@@ -23,12 +29,40 @@ export default function DocumentsTable({
     showKnowledgeObject,
     onPreviewDocument,
     onDownloadDocument,
-    onDeleteDocument
+    onDeleteDocument,
+    selectedIds,
+    onSelectedIdsChange,
+    onBulkDownloadDocuments,
+    onBulkDeleteDocuments
 }: Props) {
 
     const navigate = useNavigate();
     const showKnowledgeObjectColumn = showKnowledgeObject;
     const showDeleteButton = !showKnowledgeObjectColumn && Boolean(onDeleteDocument);
+    const [internalSelectedIds, setInternalSelectedIds] =
+        useState<GridRowSelectionModel>({ type: "include", ids: new Set<GridRowId>() });
+
+    const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+
+    const selectionModel = selectedIds ?? internalSelectedIds;
+    const selectedRowIds = Array.from(selectionModel.ids ?? []).map(id => String(id));
+
+    const selectedDocuments = documents.filter(document =>
+        selectedRowIds.includes(String(document.id))
+    );
+
+    const handleSelectionChange = (newSelection: GridRowSelectionModel) => {
+        const normalizedSelection = {
+            type: newSelection.type ?? "include",
+            ids: new Set<GridRowId>(Array.from(newSelection.ids ?? []))
+        } as GridRowSelectionModel;
+
+        if (selectedIds === undefined) {
+            setInternalSelectedIds(normalizedSelection);
+        }
+
+        onSelectedIdsChange?.(normalizedSelection);
+    };
 
     const columns: GridColDef<DocumentResponse>[] = [
         {
@@ -153,22 +187,101 @@ export default function DocumentsTable({
         }
     ];
 
+    const hasSelection = selectedDocuments.length > 0;
+
+    const handleBulkDeleteClick = () => {
+        if (selectedDocuments.length > 0) {
+            setConfirmDeleteOpen(true);
+        }
+    };
+
+    const handleConfirmBulkDelete = () => {
+        setConfirmDeleteOpen(false);
+        onBulkDeleteDocuments?.(selectedDocuments);
+    };
+
     return (
-        <DataGrid
-            rows={documents}
-            columns={columns}
-            loading={loading}
-            autoHeight
-            disableRowSelectionOnClick
-            pageSizeOptions={[5, 10, 20]}
-            initialState={{
-                pagination: {
-                    paginationModel: {
-                        pageSize: 10,
-                        page: 0
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    px: 1.5,
+                    py: 1,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: 1,
+                    bgcolor: "background.paper"
+                }}
+            >
+                <Typography variant="body2" color="text.secondary">
+                    {hasSelection ? `${selectedDocuments.length} selected` : "No selection"}
+                </Typography>
+
+                <Box sx={{ display: "flex", gap: 1 }}>
+                    {hasSelection && (
+                        <>
+                            <Button
+                                size="small"
+                                startIcon={<DownloadIcon />}
+                                onClick={() => onBulkDownloadDocuments?.(selectedDocuments)}
+                            >
+                                Download
+                            </Button>
+
+                            {onBulkDeleteDocuments && (
+                                <Button
+                                    size="small"
+                                    color="error"
+                                    startIcon={<DeleteIcon />}
+                                    onClick={handleBulkDeleteClick}
+                                >
+                                    Delete
+                                </Button>
+                            )}
+
+                            <Button
+                                size="small"
+                                variant="outlined"
+                                onClick={() => handleSelectionChange({ type: "include", ids: new Set<number>() })}
+                            >
+                                Clear
+                            </Button>
+                        </>
+                    )}
+                </Box>
+            </Box>
+
+            <DataGrid
+                rows={documents}
+                columns={columns}
+                loading={loading}
+                autoHeight
+                checkboxSelection
+                disableRowSelectionOnClick
+                disableRowSelectionExcludeModel
+                getRowId={(row) => row.id}
+                rowSelectionModel={selectionModel}
+                onRowSelectionModelChange={handleSelectionChange}
+                pageSizeOptions={[5, 10, 20]}
+                initialState={{
+                    pagination: {
+                        paginationModel: {
+                            pageSize: 10,
+                            page: 0
+                        }
                     }
-                }
-            }}
-        />
+                }}
+            />
+
+            <ConfirmDeleteDialog
+                open={confirmDeleteOpen}
+                title={`Delete ${selectedDocuments.length} document${selectedDocuments.length === 1 ? "" : "s"}?`}
+                message="This action cannot be undone."
+                onCancel={() => setConfirmDeleteOpen(false)}
+                onConfirm={handleConfirmBulkDelete}
+            />
+        </Box>
     );
 }

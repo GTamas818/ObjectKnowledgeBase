@@ -1,7 +1,7 @@
 import { Typography } from "@mui/material";
 import type { DocumentResponse } from "../../types/document";
 import { useCallback, useEffect, useState } from "react";
-import { downloadDocument, getDocuments } from "../../api/documentApi";
+import { downloadDocument, downloadDocuments, getDocuments } from "../../api/documentApi";
 import DocumentsTable from "../../components/tables/DocumentsTable";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
@@ -33,6 +33,8 @@ export default function DocumentsPage() {
         message: "",
         severity: "success" as "success" | "error" | "warning" | "info"
     });
+
+    //const [selectedDocumentIds, setSelectedDocumentIds] = useState<GridRowSelectionModel>({ type: "include", ids: new Set<number>() });
 
 
 
@@ -83,6 +85,30 @@ export default function DocumentsPage() {
                 open: true,
                 severity: "error",
                 message: "Failed to download document."
+            });
+        }
+    }
+
+    async function handleBulkDownloadDocuments(documents: DocumentResponse[]) {
+        if (documents.length === 0) {
+            return;
+        }
+
+        try {
+            await downloadDocuments(documents.map(document => document.id));
+
+            setSnackbar({
+                open: true,
+                severity: "success",
+                message: `Download started for ${documents.length} document${documents.length === 1 ? "" : "s"}.`
+            });
+        } catch (error) {
+            console.error(error);
+
+            setSnackbar({
+                open: true,
+                severity: "error",
+                message: "Failed to download selected documents."
             });
         }
     }
@@ -150,6 +176,9 @@ export default function DocumentsPage() {
                 onPreviewDocument={handlePreview}
                 onDownloadDocument={handleDownload}
                 onDeleteDocument={undefined}
+                //selectedIds={selectedDocumentIds}
+                //onSelectedIdsChange={setSelectedDocumentIds}
+                onBulkDownloadDocuments={handleBulkDownloadDocuments}
             />
 
             <DocumentPreviewDialog

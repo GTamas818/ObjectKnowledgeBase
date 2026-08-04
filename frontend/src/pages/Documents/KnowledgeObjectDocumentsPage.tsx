@@ -2,8 +2,9 @@ import { useParams } from "react-router-dom";
 import { Typography } from "@mui/material";
 import type { DocumentResponse } from "../../types/document";
 import { useCallback, useEffect, useState } from "react";
-import { deleteDocument, downloadDocument, getDocumentsByKnowledgeObject } from "../../api/documentApi";
+import { deleteDocument, deleteDocuments, downloadDocument, downloadDocuments, getDocumentsByKnowledgeObject } from "../../api/documentApi";
 import DocumentsTable from "../../components/tables/DocumentsTable";
+import type { GridRowSelectionModel } from "@mui/x-data-grid";
 import UploadDocumentForm from "../../components/forms/UploadDocumentForm";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
@@ -50,6 +51,8 @@ export default function KnowledgeObjectDocumentsPage() {
         message: "",
         severity: "success" as "success" | "error" | "warning" | "info"
     });
+
+    const [selectedDocumentIds, setSelectedDocumentIds] = useState<GridRowSelectionModel>({ type: "include", ids: new Set<number>() });
 
 
 
@@ -108,6 +111,30 @@ export default function KnowledgeObjectDocumentsPage() {
                 open: true,
                 severity: "error",
                 message: "Failed to download document."
+            });
+        }
+    }
+
+    async function handleBulkDownloadDocuments(documents: DocumentResponse[]) {
+        if (documents.length === 0) {
+            return;
+        }
+
+        try {
+            await downloadDocuments(documents.map(document => document.id));
+
+            setSnackbar({
+                open: true,
+                severity: "success",
+                message: `Download started for ${documents.length} document${documents.length === 1 ? "" : "s"}.`
+            });
+        } catch (error) {
+            console.error(error);
+
+            setSnackbar({
+                open: true,
+                severity: "error",
+                message: "Failed to download selected documents."
             });
         }
     }
@@ -173,6 +200,33 @@ export default function KnowledgeObjectDocumentsPage() {
 
         }
 
+    }
+
+    async function handleBulkDeleteDocuments(documents: DocumentResponse[]) {
+        if (documents.length === 0) {
+            return;
+        }
+
+        try {
+            await deleteDocuments(documents.map(document => document.id));
+
+            await loadDocuments();
+            setSelectedDocumentIds({ type: "include", ids: new Set<number>() });
+
+            setSnackbar({
+                open: true,
+                severity: "success",
+                message: `${documents.length} document${documents.length === 1 ? "" : "s"} deleted successfully.`
+            });
+        } catch (error) {
+            console.error(error);
+
+            setSnackbar({
+                open: true,
+                severity: "error",
+                message: "Failed to delete selected documents."
+            });
+        }
     }
 
 
@@ -253,6 +307,10 @@ export default function KnowledgeObjectDocumentsPage() {
                 onPreviewDocument={handlePreview}
                 onDownloadDocument={handleDownload}
                 onDeleteDocument={handleDelete}
+                selectedIds={selectedDocumentIds}
+                onSelectedIdsChange={setSelectedDocumentIds}
+                onBulkDownloadDocuments={handleBulkDownloadDocuments}
+                onBulkDeleteDocuments={handleBulkDeleteDocuments}
             />
 
             <DocumentPreviewDialog

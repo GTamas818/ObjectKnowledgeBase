@@ -1,3 +1,4 @@
+import type { AxiosResponse } from "axios";
 import type { DocumentResponse } from "../types/document";
 import api from "./axios";
 
@@ -56,6 +57,37 @@ export async function uploadDocument(
     return response.data;
 }
 
+function triggerBlobDownload(
+    response: AxiosResponse<Blob>,
+    fallbackFileName: string
+): void {
+    const url = window.URL.createObjectURL(response.data);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    const disposition = response.headers["content-disposition"];
+
+    let fileName = fallbackFileName;
+
+    if (disposition) {
+        const fileNameMatch = disposition.match(/filename="(.+)"/);
+
+        if (fileNameMatch) {
+            fileName = fileNameMatch[1];
+        }
+    }
+
+    link.download = fileName;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    window.URL.revokeObjectURL(url);
+}
+
 export async function downloadDocument(
     id: number
 ): Promise<void> {
@@ -67,36 +99,24 @@ export async function downloadDocument(
         }
     );
 
-    const url = window.URL.createObjectURL(response.data);
+    triggerBlobDownload(response, "document");
 
-    const link = document.createElement("a");
+}
 
-    link.href = url;
+export async function downloadDocuments(
+    ids: number[]
+): Promise<void> {
 
-    const disposition = response.headers["content-disposition"];
-
-    let fileName = "document";
-
-    if (disposition) {
-
-        const fileNameMatch = disposition.match(/filename="(.+)"/);
-
-        if (fileNameMatch) {
-            fileName = fileNameMatch[1];
+    const response = await api.post(
+        "admin/documents/download",
+        ids,
+        {
+            responseType: "blob"
         }
+    );
 
-    }
-
-    link.download = fileName;
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    window.URL.revokeObjectURL(url);
-
+    triggerBlobDownload(response, "documents.zip");
+    
 }
 
 export async function getDocuments() {
@@ -122,4 +142,15 @@ export async function deleteDocument(
 
     await api.delete(`admin/documents/${id}`);
 
+}
+
+export async function deleteDocuments(
+    ids: number[]
+): Promise<void> {
+    await api.delete(
+        "admin/documents",
+        {
+            data: ids
+        }
+    );
 }

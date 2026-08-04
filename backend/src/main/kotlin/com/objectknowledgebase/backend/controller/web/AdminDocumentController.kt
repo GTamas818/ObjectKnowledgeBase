@@ -64,6 +64,51 @@ class AdminDocumentController(
             .body(resource)
     }
 
+    @PostMapping("/download")
+    @Transactional(readOnly = true)
+    fun downloadMultiple(@RequestBody ids: List<Long>): ResponseEntity<org.springframework.core.io.ByteArrayResource> {
+        val nameCounts = mutableMapOf<String, Int>()
+        val baos = java.io.ByteArrayOutputStream()
+
+        java.util.zip.ZipOutputStream(baos).use { zos ->
+            ids.forEach { id ->
+                val document = service.findById(id)
+                val resource = service.download(id)
+
+                val originalName = document.originalFileName ?: "file_$id"
+                val count = nameCounts.getOrDefault(originalName, 0)
+                val entryName = if (count == 0) {
+                    originalName
+                } else {
+                    val dot = originalName.lastIndexOf('.')
+                    if (dot != -1) {
+                        val base = originalName.substring(0, dot)
+                        val ext = originalName.substring(dot)
+                        "${base}_$count$ext"
+                    } else {
+                        "${originalName}_$count"
+                    }
+                }
+                nameCounts[originalName] = count + 1
+
+                zos.putNextEntry(java.util.zip.ZipEntry(entryName))
+                resource.inputStream.use { input ->
+                    input.copyTo(zos)
+                }
+                zos.closeEntry()
+            }
+        }
+
+        val bytes = baos.toByteArray()
+        val zipResource = org.springframework.core.io.ByteArrayResource(bytes)
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"documents.zip\"")
+            .contentLength(bytes.size.toLong())
+            .contentType(MediaType.APPLICATION_OCTET_STREAM)
+            .body(zipResource)
+    }
+
     @GetMapping("/{id}/preview")
     fun preview(@PathVariable id: Long): ResponseEntity<Resource> {
         val resource = service.download(id)
@@ -78,6 +123,13 @@ class AdminDocumentController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun delete(@PathVariable id: Long) {
         service.delete(id)
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    fun deleteMultiple(@RequestBody ids: List<Long>) {
+        ids.forEach { service.delete(it) }
     }
 
     @GetMapping("/by-knowledge-object/{knowledgeObjectId}")

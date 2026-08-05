@@ -15,4 +15,9 @@ interface DocumentRepository : JpaRepository<Document, Long> {
     ): List<Document>
 
     fun findTop5ByOrderByUploadedAtDesc(): List<Document>
+
+    fun existsByKnowledgeObjectAndOriginalFileName(
+        knowledgeObject: KnowledgeObject,
+        originalFileName: String
+    ): Boolean
 }

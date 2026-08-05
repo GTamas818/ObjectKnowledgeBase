@@ -27,6 +27,21 @@ class DocumentService(
                 )
             }
 
+        // Normalize original file names and check for duplicates within the upload batch
+        val originalNames = request.files.map { it.originalFilename ?: "unknown" }
+        val duplicatesInRequest = originalNames.groupingBy { it }.eachCount().filter { it.value > 1 }
+        if (duplicatesInRequest.isNotEmpty()) {
+            val duplicateNames = duplicatesInRequest.keys.joinToString(", ")
+            throw StorageException("Duplicate file names in upload request: $duplicateNames")
+        }
+
+        // Check DB for existing files with same original name for this knowledge object
+        originalNames.forEach { name ->
+            if (documentRepository.existsByKnowledgeObjectAndOriginalFileName(knowledgeObject, name)) {
+                throw StorageException("A file with name '$name' already exists for this knowledge object.")
+            }
+        }
+
         return request.files.map { file ->
             if (file.contentType !in listOf(
                     "application/pdf",
@@ -46,11 +61,6 @@ class DocumentService(
             try {
                 val document = Document(
                     knowledgeObject = knowledgeObject,
-                    /*
-                    originalFileName = Paths.get(
-                        request.file.originalFilename ?: "unknown"
-                    ).fileName.toString()
-                    */
                     originalFileName = file.originalFilename ?: "unknown",
                     storedFileName = storedFileName,
                     contentType = file.contentType ?: "application/octet-stream",

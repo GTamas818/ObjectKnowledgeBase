@@ -58,6 +58,22 @@ class GlobalExceptionHandler {
             )
     }
 
+    @ExceptionHandler(ModelInUseException::class)
+    fun handleModelInUseException(
+        e: ModelInUseException
+    ): ResponseEntity<ApiError> {
+        return ResponseEntity
+            .status(HttpStatus.CONFLICT)
+            .body(
+                ApiError(
+                    timestamp = OffsetDateTime.now(),
+                    status = 409,
+                    error = "Conflict",
+                    message = e.message ?: "Model in use"
+                )
+            )
+    }
+
     @ExceptionHandler(StorageException::class)
     fun handleStorageException(
         e: StorageException

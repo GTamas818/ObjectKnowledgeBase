@@ -89,4 +89,51 @@ class KnowledgeObjectService(
 
         knowledgeObjectRepository.delete(entity)
     }
+
+    @Transactional(readOnly = true)
+    fun findByModel(modelId: Long): List<KnowledgeObject> {
+        val mlModel = mlModelRepository.findById(modelId)
+            .orElseThrow {
+                ModelNotFoundException("ML model with id '$modelId' was not found.")
+            }
+        return knowledgeObjectRepository.findByMlModel(mlModel)
+    }
+
+    @Transactional
+    fun bulkDelete(ids: List<Long>) {
+        ids.forEach { delete(it) }
+    }
+
+    @Transactional
+    fun reassign(ids: List<Long>, targetModelId: Long): List<KnowledgeObject> {
+        val targetModel = mlModelRepository.findById(targetModelId)
+            .orElseThrow {
+                ModelNotFoundException("ML model with id '$targetModelId' was not found.")
+            }
+
+        val toMove = ids.map { findById(it) }
+        val moving = toMove.filter { it.mlModel.id != targetModel.id }
+
+        if (moving.isEmpty()) return toMove
+
+        val labels = moving.map { it.mlLabel }
+        val duplicatesInBatch = labels.groupingBy { it }.eachCount().filter { it.value > 1 }
+        if (duplicatesInBatch.isNotEmpty()) {
+            val dupNames = duplicatesInBatch.keys.joinToString(", ")
+            throw DuplicateResourceException("Duplicate ml_label values in moving set: $dupNames")
+        }
+
+        val existingLabels = knowledgeObjectRepository.findByMlModel(targetModel).map { it.mlLabel }.toSet()
+        val conflicts = labels.filter { existingLabels.contains(it) }
+        if (conflicts.isNotEmpty()) {
+            val conflictNames = conflicts.distinct().joinToString(", ")
+            throw DuplicateResourceException("Conflicting ml_label(s) on target model: $conflictNames")
+        }
+
+        moving.forEach { ko ->
+            ko.mlModel = targetModel
+        }
+
+        return knowledgeObjectRepository.saveAll(toMove)
+    }
 }

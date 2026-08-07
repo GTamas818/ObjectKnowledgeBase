@@ -1,5 +1,6 @@
 import { Button } from "@mui/material";
 import { DataGrid, type GridColDef } from "@mui/x-data-grid";
+import { useNavigate } from "react-router";
 import type { MlModelResponse } from "../../types/mlModel";
 
 interface Props {
@@ -15,6 +16,8 @@ export default function MlModelsTable({
     onEdit,
     onDelete
 }: Props) {
+
+    const navigate = useNavigate();
 
     const columns: GridColDef[] = [
         {
@@ -41,7 +44,7 @@ export default function MlModelsTable({
         {
             field: "actions",
             headerName: "Actions",
-            width: 180,
+            width: 330,
             sortable: false,
             align: "center",
             headerAlign: "center",
@@ -74,6 +77,14 @@ export default function MlModelsTable({
                         onClick={() => onDelete(params.row)}
                     >
                         Delete
+                    </Button>
+
+                    <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => navigate(`/knowledge-objects/by-model/${params.row.id}`)}
+                    >
+                        Knowledge Objects
                     </Button>
 
                 </div>

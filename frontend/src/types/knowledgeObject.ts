@@ -21,3 +21,8 @@ export interface UpdateKnowledgeObjectRequest {
     displayName: string;
     description?: string;
 }
+
+export interface ReassignKnowledgeObjectsRequest {
+    targetModelId: number;
+    ids: number[];
+}

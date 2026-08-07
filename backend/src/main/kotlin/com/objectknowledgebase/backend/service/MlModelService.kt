@@ -5,12 +5,14 @@ import com.objectknowledgebase.backend.dto.request.UpdateMlModelRequest
 import com.objectknowledgebase.backend.entity.MlModel
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
+import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
 import org.springframework.stereotype.Service
 
 @Service
 class MlModelService(
-    private val repository: MlModelRepository
+    private val repository: MlModelRepository,
+    private val knowledgeObjectRepository: KnowledgeObjectRepository
 ) {
 
     fun findAll(): List<MlModel> = repository.findAll()
@@ -68,6 +70,13 @@ class MlModelService(
                     "Model with id '$id' was not found."
                 )
             }
+
+        val linked = knowledgeObjectRepository.findByMlModel(entity)
+        if (linked.isNotEmpty()) {
+            throw com.objectknowledgebase.backend.exception.ModelInUseException(
+                "Model with id '$id' is referenced by existing knowledge objects and cannot be deleted."
+            )
+        }
 
         repository.delete(entity)
     }

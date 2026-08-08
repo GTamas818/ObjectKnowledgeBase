@@ -34,6 +34,7 @@ import AppSnackbar from "../../components/common/AppSnackbar";
 
 
 import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
+import { getErrorMessage } from "../../api/errorUtils";
 
 
 export default function MlModelsPage() {
@@ -143,7 +144,7 @@ export default function MlModelsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete ML model."
+                message: getErrorMessage(error, "Failed to delete ML model.")
             });
 
         } finally {
@@ -208,11 +209,11 @@ export default function MlModelsPage() {
                         message: "ML model created successfully."
                     });
                 }}
-                onError={() => {
+                onError={(message) => {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to create ML model."
+                        message: message || "Failed to create ML model."
                     });
                 }}
             />
@@ -236,11 +237,11 @@ export default function MlModelsPage() {
                         message: "ML model updated successfully."
                     });
                 }}
-                onError={() => {
+                onError={(message) => {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to update ML model."
+                        message: message || "Failed to update ML model."
                     });
                 }}
             />

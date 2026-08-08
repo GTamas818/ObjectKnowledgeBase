@@ -290,11 +290,11 @@ export default function KnowledgeObjectDocumentsPage() {
                     })
                 }
 
-                onError={() =>
+                onError={(message) =>
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to upload document."
+                        message: message || "Failed to upload document."
                     })
                 }
 

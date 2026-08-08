@@ -15,12 +15,13 @@ import {
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
+import { getErrorMessage } from "../../api/errorUtils";
 
 interface Props {
     knowledgeObjectId: number;
     onUploaded: () => void;
     onSuccess: (uploadedCount: number) => void;
-    onError: () => void;
+    onError: (message: string) => void;
 }
 
 export default function UploadDocumentForm({ knowledgeObjectId, onUploaded, onSuccess, onError }: Props) {
@@ -116,7 +117,7 @@ export default function UploadDocumentForm({ knowledgeObjectId, onUploaded, onSu
         } catch (error) {
             console.error(error);
             setProgress(0);
-            onError();
+            onError(getErrorMessage(error));
         } finally {
             setUploading(false);
         }

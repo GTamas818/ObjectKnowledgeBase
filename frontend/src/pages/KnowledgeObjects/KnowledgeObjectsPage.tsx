@@ -10,6 +10,7 @@ import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
 import type { GridRowSelectionModel } from "@mui/x-data-grid";
 import ReassignKnowledgeObjectsDialog from "../../components/dialogs/ReassignKnowledgeObjectsDialog";
 import type { MlModelResponse } from "../../types/mlModel";
+import { getErrorMessage } from "../../api/errorUtils";
 
 export default function KnowledgeObjectsPage() {
     
@@ -28,8 +29,6 @@ export default function KnowledgeObjectsPage() {
     const [selectedKnowledgeObjectIds, setSelectedKnowledgeObjectIds] = useState<GridRowSelectionModel>({ type: "include", ids: new Set<number>() });
 
     const [knowledgeObjectsForBulkEdit, setKnowledgeObjectsForBulkEdit] = useState<KnowledgeObjectResponse[]>([]);
-
-    const [bulkEditTargetModel, setBulkEditTargetModel] = useState<MlModelResponse | null>(null);
 
     const [bulkEditDialogOpen, setBulkEditDialogOpen] = useState(false);
 
@@ -80,18 +79,17 @@ export default function KnowledgeObjectsPage() {
         }
 
         setKnowledgeObjectsForBulkEdit(knowledgeObjects);
-        setBulkEditTargetModel(null);
         setBulkEditDialogOpen(true);
     }
 
-    async function confirmBulkEdit() {
-        if (knowledgeObjectsForBulkEdit.length === 0 || !bulkEditTargetModel) {
+    async function confirmBulkEdit(targetModel: MlModelResponse) {
+        if (knowledgeObjectsForBulkEdit.length === 0) {
             return;
         }
 
         const request: ReassignKnowledgeObjectsRequest = {
             ids: knowledgeObjectsForBulkEdit.map(knowledgeObject => knowledgeObject.id),
-            targetModelId: bulkEditTargetModel.id
+            targetModelId: targetModel.id
         };
 
         try {
@@ -110,12 +108,11 @@ export default function KnowledgeObjectsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to reassign selected knowledge objects."
+                message: getErrorMessage(error, "Failed to reassign selected knowledge objects.")
             });
         } finally {
             setBulkEditDialogOpen(false);
             setKnowledgeObjectsForBulkEdit([]);
-            setBulkEditTargetModel(null);
         }
     }
 
@@ -149,7 +146,7 @@ export default function KnowledgeObjectsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete knowledge object."
+                message: getErrorMessage(error, "Failed to delete knowledge object.")
             });
 
         } finally {
@@ -214,11 +211,11 @@ export default function KnowledgeObjectsPage() {
                         message: "Knowledge object created successfully."
                     })
                 }
-                onError={() =>
+                onError={(message) =>
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to create knowledge object."
+                        message: message || "Failed to create knowledge object."
                     })
                 }
             />
@@ -246,11 +243,11 @@ export default function KnowledgeObjectsPage() {
                         message: "Knowledge object updated successfully."
                     })
                 }
-                onError={() =>
+                onError={(message) =>
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to update knowledge object."
+                        message: message || "Failed to update knowledge object."
                     })
                 }
             />

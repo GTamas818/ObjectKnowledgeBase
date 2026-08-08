@@ -10,12 +10,13 @@ import {
 import {
     createMlModel
 } from "../../api/mlModelApi";
+import { getErrorMessage } from "../../api/errorUtils";
 
 
 interface Props {
     onCreated: () => void;
     onSuccess: () => void;
-    onError: () => void;
+    onError: (message: string) => void;
 }
 
 
@@ -54,7 +55,7 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                 error
             );
 
-            onError();
+            onError(getErrorMessage(error));
 
         }
     }

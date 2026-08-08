@@ -12,6 +12,7 @@ import {
 
 import { getMlModels, type MlModelResponse } from "../../api/mlModelApi";
 import { updateKnowledgeObject } from "../../api/knowledgeObjectApi";
+import { getErrorMessage } from "../../api/errorUtils";
 import type { KnowledgeObjectResponse } from "../../types/knowledgeObject";
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
     onClose: () => void;
     onUpdated: () => void;
     onSuccess: () => void;
-    onError: () => void;
+    onError: (message: string) => void;
 }
 
 interface FormState {
@@ -125,7 +126,7 @@ export default function EditKnowledgeObjectDialog({
             onClose();
         } catch (error) {
             console.error(error);
-            onError();
+            onError(getErrorMessage(error));
         }
     }
 

@@ -11,6 +11,7 @@ import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
 import ReassignKnowledgeObjectsDialog from "../../components/dialogs/ReassignKnowledgeObjectsDialog";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import type { GridRowSelectionModel } from "@mui/x-data-grid/models";
+import { getErrorMessage } from "../../api/errorUtils";
 
 export default function KnowledgeObjectsByModelPage() {
     const { modelId } = useParams();
@@ -144,7 +145,7 @@ export default function KnowledgeObjectsByModelPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to reassign selected knowledge objects."
+                message: getErrorMessage(error, "Failed to reassign selected knowledge objects.")
             });
         } finally {
             setBulkEditDialogOpen(false);
@@ -175,7 +176,7 @@ export default function KnowledgeObjectsByModelPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete knowledge object."
+                message: getErrorMessage(error, "Failed to delete knowledge object.")
             });
         } finally {
             setDeleteDialogOpen(false);
@@ -206,7 +207,7 @@ export default function KnowledgeObjectsByModelPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete selected knowledge objects."
+                message: getErrorMessage(error, "Failed to delete selected knowledge objects.")
             });
         }
     }
@@ -248,11 +249,11 @@ export default function KnowledgeObjectsByModelPage() {
                         message: "Knowledge object updated successfully."
                     })
                 }
-                onError={() =>
+                onError={(message) =>
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: "Failed to update knowledge object."
+                        message: message || "Failed to update knowledge object."
                     })
                 }
             />

@@ -49,6 +49,13 @@ class MlModelService(
         id: Long,
         request: UpdateMlModelRequest
     ): MlModel {
+        val existing = repository.findByNameAndVersion(request.name, request.version)
+        if (existing.isPresent && existing.get().id != id) {
+            throw DuplicateResourceException(
+                "Ml model with name '${request.name}' and version '${request.version}' already exists."
+            )
+        }
+
         val model = repository.findById(id)
             .orElseThrow {
                 ModelNotFoundException(

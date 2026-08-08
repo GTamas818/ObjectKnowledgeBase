@@ -13,12 +13,13 @@ import {
 import {
     createKnowledgeObject
 } from "../../api/knowledgeObjectApi";
+import { getErrorMessage } from "../../api/errorUtils";
 
 
 interface Props {
     onCreated: () => void;
     onSuccess: () => void;
-    onError: () => void;
+    onError: (message: string) => void;
 }
 
 
@@ -91,7 +92,7 @@ export default function CreateKnowledgeObjectForm({ onCreated, onSuccess, onErro
 
             console.error(error);
 
-            onError();
+            onError(getErrorMessage(error));
 
         }
 

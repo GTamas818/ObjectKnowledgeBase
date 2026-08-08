@@ -71,6 +71,14 @@ class KnowledgeObjectService(
                 )
             }
 
+        // Check for duplicate mlLabel on the same model, excluding the current entity
+        val existing = knowledgeObjectRepository.findByMlModelAndMlLabel(mlModel, request.mlLabel)
+        if (existing.isPresent && existing.get().id != id) {
+            throw DuplicateResourceException(
+                "Knowledge object with ml_model_id '${request.mlModelId}' and ml_label '${request.mlLabel}' already exists."
+            )
+        }
+
         knowledgeObject.mlModel = mlModel
         knowledgeObject.mlLabel = request.mlLabel
         knowledgeObject.displayName = request.displayName

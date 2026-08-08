@@ -11,6 +11,7 @@ import {
 
 import type { MlModelResponse } from "../../api/mlModelApi";
 import { updateMlModel } from "../../api/mlModelApi";
+import { getErrorMessage } from "../../api/errorUtils";
 
 interface Props {
     open: boolean;
@@ -18,7 +19,7 @@ interface Props {
     onClose: () => void;
     onUpdated: () => void;
     onSuccess: () => void;
-    onError: () => void;
+    onError: (message: string) => void;
 }
 
 interface FormState {
@@ -109,7 +110,7 @@ export default function EditMlModelDialog({
 
             console.error(error);
 
-            onError();
+            onError(getErrorMessage(error));
 
         }
 

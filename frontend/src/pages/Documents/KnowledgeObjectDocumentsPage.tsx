@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import type { DocumentResponse } from "../../types/document";
 import { useCallback, useEffect, useState } from "react";
 import { deleteDocument, deleteDocuments, downloadDocument, downloadDocuments, getDocumentsByKnowledgeObject } from "../../api/documentApi";
@@ -9,6 +9,9 @@ import UploadDocumentForm from "../../components/forms/UploadDocumentForm";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
 import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
+import type { KnowledgeObjectResponse } from "../../types/knowledgeObject";
+import { getKnowledgeObjects } from "../../api/knowledgeObjectApi";
+import { getErrorMessage } from "../../api/errorUtils";
 
 export default function KnowledgeObjectDocumentsPage() {
 
@@ -54,7 +57,7 @@ export default function KnowledgeObjectDocumentsPage() {
 
     const [selectedDocumentIds, setSelectedDocumentIds] = useState<GridRowSelectionModel>({ type: "include", ids: new Set<number>() });
 
-
+    const [knowledgeObject, setKnowledgeObject] = useState<KnowledgeObjectResponse | null>(null);
 
     const loadDocuments = useCallback(async () => {
 
@@ -66,12 +69,13 @@ export default function KnowledgeObjectDocumentsPage() {
 
         try {
 
-            const data =
-                await getDocumentsByKnowledgeObject(
-                    Number(knowledgeObjectId)
-                );
+            const [data, knowledgeObjects] = await Promise.all([
+                getDocumentsByKnowledgeObject(Number(knowledgeObjectId)),
+                getKnowledgeObjects()
+            ]);
 
             setDocuments(data);
+            setKnowledgeObject(knowledgeObjects.find(obj => obj.id === Number(knowledgeObjectId)) || null);
 
         } catch (error) {
 
@@ -110,7 +114,7 @@ export default function KnowledgeObjectDocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to download document."
+                message: `Failed to download document: ${getErrorMessage(error)}`
             });
         }
     }
@@ -134,7 +138,7 @@ export default function KnowledgeObjectDocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to download selected documents."
+                message: `Failed to download selected documents: ${getErrorMessage(error)}`
             });
         }
     }
@@ -190,7 +194,7 @@ export default function KnowledgeObjectDocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete document."
+                message: `Failed to delete document: ${getErrorMessage(error)}`
             });
 
         } finally {
@@ -224,7 +228,7 @@ export default function KnowledgeObjectDocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to delete selected documents."
+                message: `Failed to delete selected documents: ${getErrorMessage(error)}`
             });
         }
     }
@@ -233,6 +237,7 @@ export default function KnowledgeObjectDocumentsPage() {
 
     useEffect(() => {
 
+        /*
         let isActive = true;
 
         const fetchDocuments = async () => {
@@ -262,19 +267,26 @@ export default function KnowledgeObjectDocumentsPage() {
             isActive = false;
 
         };
+        */
 
-    }, [knowledgeObjectId]);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        void loadDocuments();
+    }, [loadDocuments]);
 
 
 
     return (
         <>
-            <Typography
-                variant="h4"
-                gutterBottom
-            >
-                Knowledge Object Documents
-            </Typography>
+            <Box sx={{ mb: 2 }}>
+                <Typography variant="h4" gutterBottom>
+                    Knowledge Object Documents
+                </Typography>
+                {knowledgeObject && (
+                    <Typography variant="h6" color="text.secondary">
+                        Showing documents for knowledge object: {knowledgeObject.displayName}
+                    </Typography>
+                )}
+            </Box>
 
             <UploadDocumentForm
 
@@ -290,11 +302,11 @@ export default function KnowledgeObjectDocumentsPage() {
                     })
                 }
 
-                onError={(message) =>
+                onError={(uploadCount, message) =>
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to upload document."
+                        message: `Failed to upload ${uploadCount} document${uploadCount === 1 ? "" : "s"}: ${message}`
                     })
                 }
 

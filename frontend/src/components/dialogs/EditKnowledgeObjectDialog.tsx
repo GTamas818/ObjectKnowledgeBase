@@ -57,6 +57,7 @@ export default function EditKnowledgeObjectDialog({
             return;
         }
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setForm(createInitialFormState(model));
 
     }, [open, model]);
@@ -92,6 +93,7 @@ export default function EditKnowledgeObjectDialog({
 
         if (!model) {
 
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setSelectedMlModel(null);
 
             return;

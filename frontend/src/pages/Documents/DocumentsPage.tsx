@@ -5,6 +5,7 @@ import { downloadDocument, downloadDocuments, getDocuments } from "../../api/doc
 import DocumentsTable from "../../components/tables/DocumentsTable";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
+import { getErrorMessage } from "../../api/errorUtils";
 
 export default function DocumentsPage() {
 
@@ -84,7 +85,7 @@ export default function DocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to download document."
+                message: `Failed to download document: ${getErrorMessage(error)}`
             });
         }
     }
@@ -108,7 +109,7 @@ export default function DocumentsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: "Failed to download selected documents."
+                message: `Failed to download selected documents: ${getErrorMessage(error)}`
             });
         }
     }

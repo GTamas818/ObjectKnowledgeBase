@@ -144,7 +144,7 @@ export default function MlModelsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to delete ML model.")
+                message: `Failed to delete ML model: ${getErrorMessage(error)}`
             });
 
         } finally {
@@ -213,7 +213,7 @@ export default function MlModelsPage() {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to create ML model."
+                        message: `Failed to create ML model: ${message}`
                     });
                 }}
             />
@@ -241,7 +241,7 @@ export default function MlModelsPage() {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to update ML model."
+                        message: `Failed to update ML model: ${message}`
                     });
                 }}
             />

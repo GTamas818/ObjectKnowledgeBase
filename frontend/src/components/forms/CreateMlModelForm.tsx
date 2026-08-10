@@ -65,7 +65,7 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
 
         <Paper sx={{ p: 2, mb: 3 }}>
 
-            <Typography variant="h6">
+            <Typography variant="h6" sx={{ mb: 1 }}>
                 Create ML Model
             </Typography>
 

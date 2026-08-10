@@ -104,7 +104,7 @@ export default function CreateKnowledgeObjectForm({ onCreated, onSuccess, onErro
 
         <Paper sx={{ p: 2, mb: 3 }}>
 
-            <Typography variant="h6">
+            <Typography variant="h6" sx={{ mb: 1 }}>
                 Create Knowledge Object
             </Typography>
 

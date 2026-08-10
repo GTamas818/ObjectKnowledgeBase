@@ -21,7 +21,7 @@ interface Props {
     knowledgeObjectId: number;
     onUploaded: () => void;
     onSuccess: (uploadedCount: number) => void;
-    onError: (message: string) => void;
+    onError: (uploadCount: number, message: string) => void;
 }
 
 export default function UploadDocumentForm({ knowledgeObjectId, onUploaded, onSuccess, onError }: Props) {
@@ -117,7 +117,7 @@ export default function UploadDocumentForm({ knowledgeObjectId, onUploaded, onSu
         } catch (error) {
             console.error(error);
             setProgress(0);
-            onError(getErrorMessage(error));
+            onError(selectedFiles.length, getErrorMessage(error));
         } finally {
             setUploading(false);
         }

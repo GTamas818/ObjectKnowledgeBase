@@ -145,7 +145,7 @@ export default function KnowledgeObjectsByModelPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to reassign selected knowledge objects.")
+                message: `Failed to reassign selected knowledge objects: ${getErrorMessage(error)}`
             });
         } finally {
             setBulkEditDialogOpen(false);
@@ -173,10 +173,11 @@ export default function KnowledgeObjectsByModelPage() {
             });
         } catch (error) {
             console.error(error);
+
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to delete knowledge object.")
+                message: `Failed to delete knowledge object: ${getErrorMessage(error)}`
             });
         } finally {
             setDeleteDialogOpen(false);
@@ -207,7 +208,7 @@ export default function KnowledgeObjectsByModelPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to delete selected knowledge objects.")
+                message: `Failed to delete selected knowledge objects: ${getErrorMessage(error)}`
             });
         }
     }
@@ -219,7 +220,7 @@ export default function KnowledgeObjectsByModelPage() {
                     Knowledge Objects by Model
                 </Typography>
                 {model && (
-                    <Typography variant="subtitle1" color="text.secondary">
+                    <Typography variant="h6" color="text.secondary">
                         Showing objects for model: {model.name} {model.version}
                     </Typography>
                 )}
@@ -253,7 +254,7 @@ export default function KnowledgeObjectsByModelPage() {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to update knowledge object."
+                        message: `Failed to update knowledge object: ${message}`
                     })
                 }
             />

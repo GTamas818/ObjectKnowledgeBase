@@ -108,7 +108,7 @@ export default function KnowledgeObjectsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to reassign selected knowledge objects.")
+                message: `Failed to reassign selected knowledge objects: ${getErrorMessage(error)}`
             });
         } finally {
             setBulkEditDialogOpen(false);
@@ -146,7 +146,7 @@ export default function KnowledgeObjectsPage() {
             setSnackbar({
                 open: true,
                 severity: "error",
-                message: getErrorMessage(error, "Failed to delete knowledge object.")
+                message: `Failed to delete knowledge object: ${getErrorMessage(error)}`
             });
 
         } finally {
@@ -215,7 +215,7 @@ export default function KnowledgeObjectsPage() {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to create knowledge object."
+                        message: `Failed to create knowledge object: ${message}`
                     })
                 }
             />
@@ -247,7 +247,7 @@ export default function KnowledgeObjectsPage() {
                     setSnackbar({
                         open: true,
                         severity: "error",
-                        message: message || "Failed to update knowledge object."
+                        message: `Failed to update knowledge object: ${message}`
                     })
                 }
             />

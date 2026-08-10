@@ -15,12 +15,20 @@ import type { DocumentResponse } from "../../types/document";
 import { downloadDocument } from "../../api/documentApi";
 import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
 import StatusCard from "../../components/dashboard/StatusCard";
+import { getErrorMessage } from "../../api/errorUtils";
+import AppSnackbar from "../../components/common/AppSnackbar";
 
 export default function DashboardPage() {
     const navigate = useNavigate();
     const [dashboard, setDashboard] = useState<DashboardResponse | null>(null);
     const [previewDocument, setPreviewDocument] = useState<DocumentResponse | null>(null);
     const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
+
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: "",
+        severity: "success" as "success" | "error" | "warning" | "info"
+    });
 
     useEffect(() => {
         getDashboard()
@@ -31,8 +39,20 @@ export default function DashboardPage() {
     async function handleDownload(document: DocumentResponse) {
         try {
             await downloadDocument(document.id);
+
+            setSnackbar({
+                open: true,
+                severity: "success",
+                message: "Download started successfully."
+            });
         } catch (error) {
             console.error(error);
+
+            setSnackbar({
+                open: true,
+                severity: "error",
+                message: `Failed to download document: ${getErrorMessage(error)}`
+            });
         }
     }
 
@@ -115,7 +135,7 @@ export default function DashboardPage() {
 
     return (
         <Paper sx={{ p: 4 }}>
-            <Typography variant="h4" gutterBottom>
+            <Typography variant="h4" gutterBottom sx={{ mb: 2 }}>
                 Dashboard
             </Typography>
 
@@ -168,8 +188,8 @@ export default function DashboardPage() {
                 </Grid>
             </Grid>
 
-            <Typography variant="h6" sx={{ mt: 4, mb: 2 }}>
-                Recent Documents
+            <Typography variant="h5" sx={{ mt: 2, mb: 2 }}>
+                Recently Uploaded Documents
             </Typography>
 
             <Paper sx={(theme) => ({
@@ -203,6 +223,16 @@ export default function DashboardPage() {
                     setPreviewDialogOpen(false);
                     setPreviewDocument(null);
                 }}
+            />
+
+            <AppSnackbar
+                open={snackbar.open}
+                message={snackbar.message}
+                severity={snackbar.severity}
+                onClose={() => setSnackbar(prev =>({
+                    ...prev,
+                    open: false
+                }))}
             />
         </Paper>
     );

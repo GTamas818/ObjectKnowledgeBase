@@ -23,11 +23,11 @@ export default function StatusCard({ title, isOnline }: Props) {
         >
             <CardContent
                 sx={{
-                    marginTop: 2,
+                    marginTop: 2.04,
                     marginBottom: 1
                 }}
             >
-                <Stack direction="row" spacing={10} sx={{ alignItems: "center" }}>
+                <Stack direction="row" spacing={18} sx={{ alignItems: "center" }}>
                     <Typography variant="h6" color="text.secondary">
                         {title}
                     </Typography>

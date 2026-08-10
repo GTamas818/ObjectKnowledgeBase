@@ -119,7 +119,7 @@ export default function DocumentsTable({
         {
             field: "uploadedAt",
             headerName: "Uploaded",
-            width: 110,
+            width: 105,
             valueFormatter: (value) =>
                 new Date(value as string).toLocaleString()
         },
@@ -246,7 +246,7 @@ export default function DocumentsTable({
                                 variant="outlined"
                                 onClick={() => handleSelectionChange({ type: "include", ids: new Set<number>() })}
                             >
-                                Clear
+                                Clear Selection
                             </Button>
                         </>
                     )}

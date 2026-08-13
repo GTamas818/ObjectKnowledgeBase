@@ -53,7 +53,6 @@ class AdminMlModelController(
         @Valid @RequestBody request: UpdateMlModelRequest
     ): MlModelResponse {
         val mlModel = service.update(id, request)
-
         return mapper.toResponse(mlModel)
     }
 

@@ -38,7 +38,7 @@ class MobileKnowledgeService(
             .findByMlModelAndMlLabel(model, label)
             .orElseThrow {
                 KnowledgeObjectNotFoundException(
-                    "Knowledge object model '${model.name}' label '$label' does not exist."
+                    "Knowledge object with model '${model.name}-${model.version}' label '$label' does not exist."
                 )
             }
     }

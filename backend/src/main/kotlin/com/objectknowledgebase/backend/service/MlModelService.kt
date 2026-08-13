@@ -4,6 +4,7 @@ import com.objectknowledgebase.backend.dto.request.CreateMlModelRequest
 import com.objectknowledgebase.backend.dto.request.UpdateMlModelRequest
 import com.objectknowledgebase.backend.entity.MlModel
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
+import com.objectknowledgebase.backend.exception.ModelInUseException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
@@ -11,14 +12,14 @@ import org.springframework.stereotype.Service
 
 @Service
 class MlModelService(
-    private val repository: MlModelRepository,
+    private val mlModelRepository: MlModelRepository,
     private val knowledgeObjectRepository: KnowledgeObjectRepository
 ) {
 
-    fun findAll(): List<MlModel> = repository.findAll()
+    fun findAll(): List<MlModel> = mlModelRepository.findAll()
 
     fun findById(id: Long): MlModel {
-        return repository
+        return mlModelRepository
             .findById(id)
             .orElseThrow {
                 ModelNotFoundException(
@@ -30,9 +31,9 @@ class MlModelService(
     fun create(
         request: CreateMlModelRequest
     ): MlModel {
-        if (repository.existsByNameAndVersion(request.name, request.version)) {
+        if (mlModelRepository.existsByNameAndVersion(request.name, request.version)) {
             throw DuplicateResourceException(
-                "Ml model with name '${request.name}' and version '${request.version}' already exists."
+                "ML model with name '${request.name}' and version '${request.version}' already exists."
             )
         }
 
@@ -42,24 +43,25 @@ class MlModelService(
             description = request.description
         )
 
-        return repository.save(mlModel)
+        return mlModelRepository.save(mlModel)
     }
 
     fun update(
         id: Long,
         request: UpdateMlModelRequest
     ): MlModel {
-        val existing = repository.findByNameAndVersion(request.name, request.version)
+        // Check for duplicate ML model, excluding the current entity
+        val existing = mlModelRepository.findByNameAndVersion(request.name, request.version)
         if (existing.isPresent && existing.get().id != id) {
             throw DuplicateResourceException(
-                "Ml model with name '${request.name}' and version '${request.version}' already exists."
+                "ML model with name '${request.name}' and version '${request.version}' already exists."
             )
         }
 
-        val model = repository.findById(id)
+        val model = mlModelRepository.findById(id)
             .orElseThrow {
                 ModelNotFoundException(
-                    "Ml model with id '$id' was not found."
+                    "ML model with id '$id' was not found."
                 )
             }
 
@@ -67,24 +69,24 @@ class MlModelService(
         model.version = request.version
         model.description = request.description
 
-        return repository.save(model)
+        return mlModelRepository.save(model)
     }
 
     fun delete(id: Long) {
-        val entity = repository.findById(id)
+        val model = mlModelRepository.findById(id)
             .orElseThrow {
                 ModelNotFoundException(
-                    "Model with id '$id' was not found."
+                    "ML model with id '$id' was not found."
                 )
             }
 
-        val linked = knowledgeObjectRepository.findByMlModel(entity)
+        val linked = knowledgeObjectRepository.findByMlModel(model)
         if (linked.isNotEmpty()) {
-            throw com.objectknowledgebase.backend.exception.ModelInUseException(
-                "Model with id '$id' is referenced by existing knowledge objects and cannot be deleted."
+            throw ModelInUseException(
+                "ML model with id '$id' is referenced by existing knowledge objects and cannot be deleted."
             )
         }
 
-        repository.delete(entity)
+        mlModelRepository.delete(model)
     }
 }

@@ -1,64 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
-
-
-import type {
-    MlModelResponse
-} from "../../types/mlModel";
-
-
-import {
-    getMlModels
-} from "../../api/mlModelApi";
-
-
+import type { MlModelResponse } from "../../types/mlModel";
+import { getMlModels } from "../../api/mlModelApi";
 import CreateMlModelForm from "../../components/forms/CreateMlModelForm";
-
-
-import {
-    Typography
-} from "@mui/material";
-
-
-import {
-    deleteMlModel
-} from "../../api/mlModelApi";
-
-
+import { Typography } from "@mui/material";
+import { deleteMlModel } from "../../api/mlModelApi";
 import MlModelsTable from "../../components/tables/MlModelsTable";
-
-
 import EditMlModelDialog from "../../components/dialogs/EditMlModelDialog";
-
-
 import AppSnackbar from "../../components/common/AppSnackbar";
-
-
 import ConfirmDeleteDialog from "../../components/dialogs/ConfirmDeleteDialog";
 import { getErrorMessage } from "../../api/errorUtils";
 
-
 export default function MlModelsPage() {
-
 
     const [models, setModels] =
         useState<MlModelResponse[]>([]);
 
-    
-    
     const [selectedModel, setSelectedModel] =
         useState<MlModelResponse | null>(null);
 
-    
-    
     const [dialogOpen, setDialogOpen] =
         useState(false);
 
-
-    
     const [loading, setLoading] =
         useState(false);
-
-
 
     const [snackbar, setSnackbar] = useState({
         open: false,
@@ -66,16 +30,10 @@ export default function MlModelsPage() {
         severity: "success" as "success" | "error" | "warning" | "info"
     });
 
-
-
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-
-
 
     const [modelToDelete, setModelToDelete] =
         useState<MlModelResponse | null>(null);
-
-
 
     const loadModels = useCallback(async () => {
 
@@ -99,34 +57,22 @@ export default function MlModelsPage() {
 
     }, []);
 
-
-
     function handleEdit(model: MlModelResponse) {
-
         setSelectedModel(model);
         setDialogOpen(true);
-
     }
-
-
 
     async function handleDelete(
         model: MlModelResponse
     ) {
-
         setModelToDelete(model);
-
         setDeleteDialogOpen(true);
     }
 
-
-
     async function confirmDelete() {
-
         if (!modelToDelete) return;
 
         try {
-
             await deleteMlModel(modelToDelete.id);
 
             await loadModels();
@@ -138,7 +84,6 @@ export default function MlModelsPage() {
             });
 
         } catch(error) {
-
             console.error(error);
 
             setSnackbar({
@@ -148,15 +93,10 @@ export default function MlModelsPage() {
             });
 
         } finally {
-
             setDeleteDialogOpen(false);
             setModelToDelete(null);
-
         }
-
     }
-
-
 
     useEffect(() => {
 
@@ -191,8 +131,6 @@ export default function MlModelsPage() {
         };
 
     }, []);
-
-
 
     return (
         <>
@@ -272,5 +210,4 @@ export default function MlModelsPage() {
             />
         </>
     );
-
 }

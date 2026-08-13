@@ -18,14 +18,14 @@ class MobileKnowledgeController(
 ) {
 
     @GetMapping(params = ["label"])
-    fun getKnowledgeByLabel(
-        @RequestParam model: String,
+    fun getKnowledgeByModelAndLabel(
+        @RequestParam name: String,
         @RequestParam version: String,
         @RequestParam label: String
     ): ResponseEntity<MobileKnowledgeResponse> {
 
         val mlModel = mobileKnowledgeService
-            .findModel(model, version)
+            .findModel(name, version)
 
         val knowledgeObject = mobileKnowledgeService
             .findKnowledgeObject(mlModel, label)
@@ -40,13 +40,13 @@ class MobileKnowledgeController(
     }
 
     @GetMapping
-    fun getKnowledge(
-        @RequestParam model: String,
+    fun getAllKnowledge(
+        @RequestParam name: String,
         @RequestParam version: String
     ): ResponseEntity<MobileKnowledgeListResponse> {
 
         val mlModel = mobileKnowledgeService
-            .findModel(model, version)
+            .findModel(name, version)
 
         val knowledgeObjects = mobileKnowledgeService
             .findAllKnowledgeObjects(mlModel)

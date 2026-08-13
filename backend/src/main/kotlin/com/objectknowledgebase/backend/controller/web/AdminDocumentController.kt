@@ -4,6 +4,7 @@ import com.objectknowledgebase.backend.dto.request.UploadDocumentRequest
 import com.objectknowledgebase.backend.dto.response.DocumentResponse
 import com.objectknowledgebase.backend.mapper.DocumentMapper
 import com.objectknowledgebase.backend.service.DocumentService
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.core.io.Resource
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -12,6 +13,9 @@ import org.springframework.http.ResponseEntity
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import java.io.ByteArrayOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 @RestController
 @RequestMapping("/api/admin/documents")
@@ -58,7 +62,6 @@ class AdminDocumentController(
                 HttpHeaders.CONTENT_DISPOSITION,
                 "attachment; filename=\"${document.originalFileName}\""
             )
-            //.contentLength(resource.contentLength())
             .contentLength(document.fileSize)
             .contentType(MediaType.parseMediaType(document.contentType))
             .body(resource)
@@ -66,11 +69,11 @@ class AdminDocumentController(
 
     @PostMapping("/download")
     @Transactional(readOnly = true)
-    fun downloadMultiple(@RequestBody ids: List<Long>): ResponseEntity<org.springframework.core.io.ByteArrayResource> {
+    fun downloadMultiple(@RequestBody ids: List<Long>): ResponseEntity<ByteArrayResource> {
         val nameCounts = mutableMapOf<String, Int>()
-        val baos = java.io.ByteArrayOutputStream()
+        val outputStream = ByteArrayOutputStream()
 
-        java.util.zip.ZipOutputStream(baos).use { zos ->
+        ZipOutputStream(outputStream).use { zos ->
             ids.forEach { id ->
                 val document = service.findById(id)
                 val resource = service.download(id)
@@ -91,7 +94,7 @@ class AdminDocumentController(
                 }
                 nameCounts[originalName] = count + 1
 
-                zos.putNextEntry(java.util.zip.ZipEntry(entryName))
+                zos.putNextEntry(ZipEntry(entryName))
                 resource.inputStream.use { input ->
                     input.copyTo(zos)
                 }
@@ -99,8 +102,8 @@ class AdminDocumentController(
             }
         }
 
-        val bytes = baos.toByteArray()
-        val zipResource = org.springframework.core.io.ByteArrayResource(bytes)
+        val bytes = outputStream.toByteArray()
+        val zipResource = ByteArrayResource(bytes)
 
         return ResponseEntity.ok()
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"documents.zip\"")

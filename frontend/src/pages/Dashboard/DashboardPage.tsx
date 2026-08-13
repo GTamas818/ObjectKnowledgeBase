@@ -8,7 +8,6 @@ import {
 } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { getDashboard, type DashboardResponse } from "../../api/dashboardApi";
 import StatisticCard from "../../components/dashboard/StatisticCard";
 import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
 import type { DocumentResponse } from "../../types/document";
@@ -17,6 +16,8 @@ import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialo
 import StatusCard from "../../components/dashboard/StatusCard";
 import { getErrorMessage } from "../../api/errorUtils";
 import AppSnackbar from "../../components/common/AppSnackbar";
+import type { DashboardResponse } from "../../types/dashboard";
+import { getDashboard } from "../../api/dashboardApi";
 
 export default function DashboardPage() {
     const navigate = useNavigate();

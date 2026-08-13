@@ -2,11 +2,13 @@ package com.objectknowledgebase.backend.service
 
 import com.objectknowledgebase.backend.dto.request.UploadDocumentRequest
 import com.objectknowledgebase.backend.entity.Document
+import com.objectknowledgebase.backend.exception.DocumentConflictException
 import com.objectknowledgebase.backend.exception.DocumentNotFoundException
 import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
 import com.objectknowledgebase.backend.exception.StorageException
 import com.objectknowledgebase.backend.repository.DocumentRepository
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
+import com.objectknowledgebase.backend.storage.StorageErrorType
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -32,13 +34,13 @@ class DocumentService(
         val duplicatesInRequest = originalNames.groupingBy { it }.eachCount().filter { it.value > 1 }
         if (duplicatesInRequest.isNotEmpty()) {
             val duplicateNames = duplicatesInRequest.keys.joinToString(", ")
-            throw StorageException("Duplicate file names in upload request: $duplicateNames")
+            throw DocumentConflictException("Duplicate file names in upload request: $duplicateNames")
         }
 
         // Check DB for existing files with same original name for this knowledge object
         originalNames.forEach { name ->
             if (documentRepository.existsByKnowledgeObjectAndOriginalFileName(knowledgeObject, name)) {
-                throw StorageException("A file with name '$name' already exists for this knowledge object.")
+                throw DocumentConflictException("A file with name '$name' already exists for this knowledge object.")
             }
         }
 
@@ -53,7 +55,10 @@ class DocumentService(
                     "image/webp"
                 )
             ) {
-                throw StorageException("File type '${file.contentType}' is not supported.")
+                throw StorageException(
+                    type = StorageErrorType.UNSUPPORTED_MEDIA_TYPE,
+                    "File type '${file.contentType}' is not supported."
+                )
             }
 
             val storedFileName = storageService.store(file)
@@ -72,7 +77,11 @@ class DocumentService(
             } catch (e: Exception) {
                 storageService.delete(storedFileName)
 
-                throw StorageException("DB record could not be uploaded: ${e.message}.")
+                throw StorageException(
+                    type = StorageErrorType.INTERNAL_SERVER_ERROR,
+                    message = "DB record could not be uploaded: ${e.message}.",
+                    cause = e
+                )
             }
         }
     }
@@ -81,7 +90,9 @@ class DocumentService(
     fun findById(id: Long): Document {
         return documentRepository.findById(id)
             .orElseThrow {
-                DocumentNotFoundException("Document with id '$id' was not found.")
+                DocumentNotFoundException(
+                    "Document with id '$id' was not found."
+                )
             }
     }
 

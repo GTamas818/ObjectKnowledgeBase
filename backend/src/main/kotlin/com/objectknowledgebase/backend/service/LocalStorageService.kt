@@ -1,11 +1,13 @@
 package com.objectknowledgebase.backend.service
 
 import com.objectknowledgebase.backend.exception.StorageException
+import com.objectknowledgebase.backend.storage.StorageErrorType
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.FileSystemResource
 import org.springframework.core.io.Resource
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -26,12 +28,11 @@ class LocalStorageService(
 
     override fun store(file: MultipartFile): String {
         if (file.isEmpty) {
-            throw StorageException("Cannot store empty file")
+            throw StorageException(
+                type = StorageErrorType.BAD_REQUEST,
+                "Cannot store empty file."
+            )
         }
-
-
-
-        //val storedFileName = "${UUID.randomUUID()}_${file.originalFilename}"
 
         val originalFileName =
             Paths.get(file.originalFilename ?: "unknown")
@@ -41,12 +42,18 @@ class LocalStorageService(
         val storedFileName =
             "${UUID.randomUUID()}_$originalFileName"
 
-
-
         val targetPath = uploadPath.resolve(storedFileName)
 
-        file.inputStream.use { input ->
-            Files.copy(input, targetPath, StandardCopyOption.REPLACE_EXISTING)
+        try {
+            file.inputStream.use { input ->
+                Files.copy(input, targetPath, StandardCopyOption.REPLACE_EXISTING)
+            }
+        } catch (e: IOException) {
+            throw StorageException(
+                type = StorageErrorType.IO_ERROR,
+                message = "Could not store file.",
+                cause = e
+            )
         }
 
         return storedFileName
@@ -56,11 +63,17 @@ class LocalStorageService(
         val targetPath = uploadPath.resolve(fileName)   //.normalize()
 
         if (!targetPath.toAbsolutePath().startsWith(uploadPath.toAbsolutePath())) {
-            throw StorageException("Cannot read file outside upload directory")
+            throw StorageException(
+                type = StorageErrorType.BAD_REQUEST,
+                "Cannot read file outside upload directory."
+            )
         }
 
         if (!Files.exists(targetPath)) {
-            throw StorageException("File not found: $fileName")
+            throw StorageException(
+                type = StorageErrorType.NOT_FOUND,
+                "File not found: $fileName."
+            )
         }
 
         return FileSystemResource(targetPath)
@@ -70,7 +83,10 @@ class LocalStorageService(
         val targetPath = uploadPath.resolve(fileName)   //.normalize()
 
         if (!targetPath.toAbsolutePath().startsWith(uploadPath.toAbsolutePath())) {
-            throw StorageException("Cannot delete file outside upload directory")
+            throw StorageException(
+                type = StorageErrorType.BAD_REQUEST,
+                "Cannot delete file outside upload directory."
+            )
         }
 
         Files.deleteIfExists(targetPath)

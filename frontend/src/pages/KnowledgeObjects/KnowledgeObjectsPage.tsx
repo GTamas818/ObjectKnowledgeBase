@@ -67,10 +67,8 @@ export default function KnowledgeObjectsPage() {
     }, []);
 
     function handleEdit(knowledgeObject: KnowledgeObjectResponse) {
-
         setSelectedKnowledgeObject(knowledgeObject);
         setDialogOpen(true);
-
     }
 
     async function handleBulkEditKnowledgeObjects(knowledgeObjects: KnowledgeObjectResponse[]) {
@@ -102,6 +100,7 @@ export default function KnowledgeObjectsPage() {
                 severity: "success",
                 message: `${knowledgeObjectsForBulkEdit.length} knowledge object${knowledgeObjectsForBulkEdit.length === 1 ? "" : "s"} reassigned successfully.`
             });
+
         } catch (error) {
             console.error(error);
 
@@ -110,6 +109,7 @@ export default function KnowledgeObjectsPage() {
                 severity: "error",
                 message: `Failed to reassign selected knowledge objects: ${getErrorMessage(error)}`
             });
+
         } finally {
             setBulkEditDialogOpen(false);
             setKnowledgeObjectsForBulkEdit([]);
@@ -117,10 +117,8 @@ export default function KnowledgeObjectsPage() {
     }
 
     function handleDelete(knowledgeObject: KnowledgeObjectResponse) {
-
         setKnowledgeObjectToDelete(knowledgeObject);
         setDeleteDialogOpen(true);
-
     }
 
     async function confirmDelete() {
@@ -128,7 +126,6 @@ export default function KnowledgeObjectsPage() {
         if (!knowledgeObjectToDelete) return;
 
         try {
-
             await deleteKnowledgeObject(knowledgeObjectToDelete.id);
 
             await loadKnowledgeObjects();
@@ -140,7 +137,6 @@ export default function KnowledgeObjectsPage() {
             });
 
         } catch (error) {
-
             console.error(error);
 
             setSnackbar({
@@ -150,48 +146,12 @@ export default function KnowledgeObjectsPage() {
             });
 
         } finally {
-
             setDeleteDialogOpen(false);
             setKnowledgeObjectToDelete(null);
-
         }
-
     }
 
     useEffect(() => {
-    
-        /*
-        let isActive = true;
-    
-        const fetchKnowledgeObjects = async () => {
-    
-            try {
-    
-                const data = await getKnowledgeObjects();
-    
-                if (isActive) {
-    
-                    setKnowledgeObjects(data);
-    
-                }
-    
-            } catch(error) {
-    
-                console.error(error);
-    
-            }
-    
-        };
-    
-        void fetchKnowledgeObjects();
-    
-        return () => {
-    
-            isActive = false;
-    
-        };
-        */
-        
         // eslint-disable-next-line react-hooks/set-state-in-effect
         loadKnowledgeObjects();
     }, [loadKnowledgeObjects]);
@@ -284,6 +244,5 @@ export default function KnowledgeObjectsPage() {
                 }))}
             />
         </>
-    );
-    
+    );   
 }

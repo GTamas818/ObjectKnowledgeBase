@@ -12,6 +12,7 @@ import {
     Paper,
     Typography
 } from "@mui/material";
+
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DeleteIcon from "@mui/icons-material/Delete";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
@@ -178,6 +179,7 @@ export default function UploadDocumentForm({ knowledgeObjectId, onUploaded, onSu
                                 <ListItemIcon>
                                     <InsertDriveFileIcon />
                                 </ListItemIcon>
+                                
                                 <ListItemText
                                     primary={file.name}
                                     secondary={`${Math.round(file.size / 1024)} KB`}

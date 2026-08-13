@@ -12,20 +12,17 @@ import {
 } from "../../api/mlModelApi";
 import { getErrorMessage } from "../../api/errorUtils";
 
-
 interface Props {
     onCreated: () => void;
     onSuccess: () => void;
     onError: (message: string) => void;
 }
 
-
 export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Props) {
 
     const [name, setName] = useState("");
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState("");
-
 
     async function handleSubmit(
         event: React.FormEvent
@@ -39,7 +36,6 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                 version,
                 description
             });
-
 
             setName("");
             setVersion("");
@@ -62,9 +58,7 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
 
 
     return (
-
         <Paper sx={{ p: 2, mb: 3 }}>
-
             <Typography variant="h6" sx={{ mb: 1 }}>
                 Create ML Model
             </Typography>
@@ -74,7 +68,6 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                 component="form"
                 onSubmit={handleSubmit}
             >
-
                 <TextField
                     label="Name"
                     value={name}
@@ -105,11 +98,7 @@ export default function CreateMlModelForm({ onCreated, onSuccess, onError }: Pro
                 >
                     Create
                 </Button>
-
             </Stack>
-
         </Paper>
-
     );
-    
 }

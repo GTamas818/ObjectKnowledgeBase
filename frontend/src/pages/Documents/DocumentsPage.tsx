@@ -12,23 +12,15 @@ export default function DocumentsPage() {
     const [documents, setDocuments] =
         useState<DocumentResponse[]>([]);
 
-
-
     const [loading, setLoading] =
         useState(false);
-
-
 
     const [previewDocument, setPreviewDocument] =
         useState<DocumentResponse | null>(null)
 
-
-
     const [previewDialogOpen, setPreviewDialogOpen] =
         useState(false)
 
-    
-    
     const [snackbar, setSnackbar] = useState({
         open: false,
         message: "",
@@ -36,8 +28,6 @@ export default function DocumentsPage() {
     });
 
     //const [selectedDocumentIds, setSelectedDocumentIds] = useState<GridRowSelectionModel>({ type: "include", ids: new Set<number>() });
-
-
 
     const loadAllDocuments = useCallback(async () => {
 
@@ -52,6 +42,7 @@ export default function DocumentsPage() {
         } catch (error) {
 
             console.error(error);
+
         } finally {
 
             setLoading(false);
@@ -59,8 +50,6 @@ export default function DocumentsPage() {
         }
 
     }, []);
-
-
 
     async function handleDownload(
         document: DocumentResponse
@@ -103,6 +92,7 @@ export default function DocumentsPage() {
                 severity: "success",
                 message: `Download started for ${documents.length} document${documents.length === 1 ? "" : "s"}.`
             });
+
         } catch (error) {
             console.error(error);
 
@@ -114,18 +104,12 @@ export default function DocumentsPage() {
         }
     }
 
-
-
     function handlePreview(
         document: DocumentResponse
     ) {
-
         setPreviewDocument(document);
         setPreviewDialogOpen(true);
-
     }
-
-
 
     useEffect(() => {
         
@@ -158,8 +142,6 @@ export default function DocumentsPage() {
         };
 
     }, [loadAllDocuments]);
-
-    
 
     return (
         <>

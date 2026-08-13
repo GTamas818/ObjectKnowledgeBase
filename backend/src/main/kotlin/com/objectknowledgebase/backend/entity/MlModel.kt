@@ -19,9 +19,6 @@ class MlModel(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long = 0,
 
-    //@OneToMany(mappedBy = "mlModel")
-    //val knowledgeObjects: List<KnowledgeObject>,
-
     @Column(nullable = false, length = 100)
     var name: String,
 

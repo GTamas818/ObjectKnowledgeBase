@@ -17,38 +17,24 @@ export default function KnowledgeObjectDocumentsPage() {
 
     const { knowledgeObjectId } = useParams();
 
-
-
     const [documents, setDocuments] =
         useState<DocumentResponse[]>([]);
 
-
-
     const [loading, setLoading] =
         useState(false);
-    
-    
-    
+
     const [documentToDelete, setDocumentToDelete] =
         useState<DocumentResponse | null>(null)
 
-    
-    
     const [deleteDialogOpen, setDeleteDialogOpen] =
         useState(false)
-
-
 
     const [previewDocument, setPreviewDocument] =
         useState<DocumentResponse | null>(null)
 
-
-
     const [previewDialogOpen, setPreviewDialogOpen] =
         useState(false)
 
-    
-    
     const [snackbar, setSnackbar] = useState({
         open: false,
         message: "",
@@ -88,8 +74,6 @@ export default function KnowledgeObjectDocumentsPage() {
         }
 
     }, [knowledgeObjectId]);
-
-
 
     async function handleDownload(
         document: DocumentResponse
@@ -132,6 +116,7 @@ export default function KnowledgeObjectDocumentsPage() {
                 severity: "success",
                 message: `Download started for ${documents.length} document${documents.length === 1 ? "" : "s"}.`
             });
+
         } catch (error) {
             console.error(error);
 
@@ -143,32 +128,21 @@ export default function KnowledgeObjectDocumentsPage() {
         }
     }
 
-
-
     function handleDelete(
         document: DocumentResponse
     ) {
-
         setDocumentToDelete(document);
         setDeleteDialogOpen(true)
-
     }
-
-
 
     function handlePreview(
         document: DocumentResponse
     ) {
-
         setPreviewDocument(document);
         setPreviewDialogOpen(true);
-
     }
 
-
-
     async function confirmDelete() {
-        
         if (!documentToDelete) {
             return;
         }
@@ -188,7 +162,6 @@ export default function KnowledgeObjectDocumentsPage() {
             });
             
         } catch (error) {
-
             console.error(error);
 
             setSnackbar({
@@ -198,12 +171,9 @@ export default function KnowledgeObjectDocumentsPage() {
             });
 
         } finally {
-
             setDeleteDialogOpen(false);
             setDocumentToDelete(null);
-
         }
-
     }
 
     async function handleBulkDeleteDocuments(documents: DocumentResponse[]) {
@@ -215,6 +185,7 @@ export default function KnowledgeObjectDocumentsPage() {
             await deleteDocuments(documents.map(document => document.id));
 
             await loadDocuments();
+
             setSelectedDocumentIds({ type: "include", ids: new Set<number>() });
 
             setSnackbar({
@@ -222,6 +193,7 @@ export default function KnowledgeObjectDocumentsPage() {
                 severity: "success",
                 message: `${documents.length} document${documents.length === 1 ? "" : "s"} deleted successfully.`
             });
+
         } catch (error) {
             console.error(error);
 
@@ -233,47 +205,10 @@ export default function KnowledgeObjectDocumentsPage() {
         }
     }
 
-
-
     useEffect(() => {
-
-        /*
-        let isActive = true;
-
-        const fetchDocuments = async () => {
-
-            try {
-
-                const data = await getDocumentsByKnowledgeObject(
-                    Number(knowledgeObjectId)
-                );
-
-                if (isActive) {
-                    setDocuments(data);
-                }
-
-            } catch (error) {
-
-                console.error(error);
-
-            }
-
-        };
-
-        void fetchDocuments();
-
-        return () => {
-
-            isActive = false;
-
-        };
-        */
-
         // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadDocuments();
     }, [loadDocuments]);
-
-
 
     return (
         <>
@@ -281,6 +216,7 @@ export default function KnowledgeObjectDocumentsPage() {
                 <Typography variant="h4" gutterBottom>
                     Knowledge Object Documents
                 </Typography>
+
                 {knowledgeObject && (
                     <Typography variant="h6" color="text.secondary">
                         Showing documents for knowledge object: {knowledgeObject.displayName}
@@ -289,11 +225,8 @@ export default function KnowledgeObjectDocumentsPage() {
             </Box>
 
             <UploadDocumentForm
-
                 knowledgeObjectId={Number(knowledgeObjectId)}
-
                 onUploaded={loadDocuments}
-
                 onSuccess={(uploadedCount) =>
                     setSnackbar({
                         open: true,
@@ -301,7 +234,6 @@ export default function KnowledgeObjectDocumentsPage() {
                         message: `${uploadedCount} document${uploadedCount === 1 ? "" : "s"} uploaded successfully.`
                     })
                 }
-
                 onError={(uploadCount, message) =>
                     setSnackbar({
                         open: true,
@@ -309,7 +241,6 @@ export default function KnowledgeObjectDocumentsPage() {
                         message: `Failed to upload ${uploadCount} document${uploadCount === 1 ? "" : "s"}: ${message}`
                     })
                 }
-
             />
 
             <DocumentsTable

@@ -1,23 +1,5 @@
-import type { DocumentResponse } from "../types/document";
+import type { DashboardResponse } from "../types/dashboard";
 import api from "./axios";
-
-export interface DashboardResponse {
-
-    mlModelCount: number;
-
-    knowledgeObjectCount: number;
-
-    documentCount: number;
-
-    recentDocuments: DocumentResponse[];
-
-    backend: boolean;
-
-    database: boolean;
-
-    storage: boolean;
-
-}
 
 export async function getDashboard() {
 

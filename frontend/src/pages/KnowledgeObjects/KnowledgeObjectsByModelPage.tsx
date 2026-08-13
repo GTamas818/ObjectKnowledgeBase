@@ -40,6 +40,7 @@ export default function KnowledgeObjectsByModelPage() {
         setLoading(true);
 
         try {
+
             const [data, models] = await Promise.all([
                 getKnowledgeObjectsByModel(Number(modelId)),
                 getMlModels()
@@ -49,58 +50,17 @@ export default function KnowledgeObjectsByModelPage() {
 
             const selectedModel = models.find(item => item.id === Number(modelId)) ?? null;
             setModel(selectedModel);
+
         } catch (error) {
             console.error(error);
+            
         } finally {
             setLoading(false);
         }
+
     }, [modelId]);
 
     useEffect(() => {
-
-        /*
-        let isActive = true;
-            
-        const fetchKnowledgeObjects = async () => {
-            
-            try {
-            
-                const [data, models] = await Promise.all([
-                    getKnowledgeObjectsByModel(Number(modelId)),
-                    getMlModels()
-                ]);
-
-                const selectedModel = models.find(item => item.id === Number(modelId)) ?? null;
-
-            
-                if (isActive) {
-            
-                    setKnowledgeObjects(data);
-                    setMlModels(models);
-
-                    setModel(selectedModel);
-            
-                }
-            
-            } catch(error) {
-            
-                console.error(error);
-            
-            }
-            
-        };
-            
-        void fetchKnowledgeObjects();
-
-        return () => {
-                
-                isActive = false;
-                
-            };
-
-        }, [modelId]);
-        */
-
         // eslint-disable-next-line react-hooks/set-state-in-effect
         void loadKnowledgeObjects();
     }, [loadKnowledgeObjects]);
@@ -139,6 +99,7 @@ export default function KnowledgeObjectsByModelPage() {
                 severity: "success",
                 message: `${knowledgeObjectsForBulkEdit.length} knowledge object${knowledgeObjectsForBulkEdit.length === 1 ? "" : "s"} reassigned successfully.`
             });
+            
         } catch (error) {
             console.error(error);
 
@@ -147,12 +108,12 @@ export default function KnowledgeObjectsByModelPage() {
                 severity: "error",
                 message: `Failed to reassign selected knowledge objects: ${getErrorMessage(error)}`
             });
+
         } finally {
             setBulkEditDialogOpen(false);
             setKnowledgeObjectsForBulkEdit([]);
         }
     }
-
 
     function handleDelete(knowledgeObject: KnowledgeObjectResponse) {
         setKnowledgeObjectToDelete(knowledgeObject);
@@ -171,6 +132,7 @@ export default function KnowledgeObjectsByModelPage() {
                 severity: "success",
                 message: "Knowledge object deleted successfully."
             });
+
         } catch (error) {
             console.error(error);
 
@@ -179,6 +141,7 @@ export default function KnowledgeObjectsByModelPage() {
                 severity: "error",
                 message: `Failed to delete knowledge object: ${getErrorMessage(error)}`
             });
+
         } finally {
             setDeleteDialogOpen(false);
             setKnowledgeObjectToDelete(null);
@@ -202,6 +165,7 @@ export default function KnowledgeObjectsByModelPage() {
                 severity: "success",
                 message: `${knowledgeObjects.length} knowledge object${knowledgeObjects.length === 1 ? "" : "s"} deleted successfully.`
             });
+            
         } catch (error) {
             console.error(error);
 
@@ -219,6 +183,7 @@ export default function KnowledgeObjectsByModelPage() {
                 <Typography variant="h4" gutterBottom>
                     Knowledge Objects by Model
                 </Typography>
+
                 {model && (
                     <Typography variant="h6" color="text.secondary">
                         Showing objects for model: {model.name} {model.version}

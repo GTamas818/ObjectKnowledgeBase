@@ -49,14 +49,14 @@ function App() {
   return (
     <ColorModeContext.Provider value={{ mode, toggleColorMode: colorMode.toggleColorMode }}>
       <ThemeProvider theme={theme}>
-      <CssBaseline />
+        <CssBaseline />
 
-      <BrowserRouter>
-        <AppLayout>
-          <AppRouter />
-        </AppLayout>
-      </BrowserRouter>
-    </ThemeProvider>
+        <BrowserRouter>
+          <AppLayout>
+            <AppRouter />
+          </AppLayout>
+        </BrowserRouter>
+      </ThemeProvider>
     </ColorModeContext.Provider>
   )
 }

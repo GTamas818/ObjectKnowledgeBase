@@ -1,6 +1,7 @@
 package com.objectknowledgebase.backend.controller.web
 
 import com.objectknowledgebase.backend.dto.request.CreateKnowledgeObjectRequest
+import com.objectknowledgebase.backend.dto.request.ReassignKnowledgeObjectsRequest
 import com.objectknowledgebase.backend.dto.request.UpdateKnowledgeObjectRequest
 import com.objectknowledgebase.backend.dto.response.KnowledgeObjectResponse
 import com.objectknowledgebase.backend.mapper.KnowledgeObjectMapper
@@ -36,7 +37,9 @@ class AdminKnowledgeObjectController(
     @GetMapping("/by-model/{modelId}")
     @Transactional(readOnly = true)
     fun findByModel(@PathVariable modelId: Long): List<KnowledgeObjectResponse> {
-        return mapper.toResponseList(service.findByModel(modelId))
+        return mapper.toResponseList(
+            service.findByModel(modelId)
+        )
     }
 
     @PostMapping
@@ -75,8 +78,10 @@ class AdminKnowledgeObjectController(
 
     @PostMapping("/reassign")
     @Transactional
-    fun reassign(@Valid @RequestBody request: com.objectknowledgebase.backend.dto.request.ReassignKnowledgeObjectsRequest) : List<KnowledgeObjectResponse> {
-        val moved = service.reassign(request.ids, request.targetModelId)
-        return mapper.toResponseList(moved)
+    fun reassign(
+        @Valid @RequestBody request: ReassignKnowledgeObjectsRequest
+    ): List<KnowledgeObjectResponse> {
+        val reassigned = service.reassign(request.ids, request.targetModelId)
+        return mapper.toResponseList(reassigned)
     }
 }

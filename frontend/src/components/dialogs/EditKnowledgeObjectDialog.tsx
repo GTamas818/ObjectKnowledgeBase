@@ -49,6 +49,7 @@ export default function EditKnowledgeObjectDialog({
 
     const [form, setForm] = useState<FormState>(() => createInitialFormState(model));
     const [mlModels, setMlModels] = useState<MlModelResponse[]>([]);
+    const [selectedMlModel, setSelectedMlModel] = useState<MlModelResponse | null>(null);
     const dialogKey = open && model ? `knowledge-object-${model.id}` : "closed";
 
     useEffect(() => {
@@ -63,6 +64,7 @@ export default function EditKnowledgeObjectDialog({
     }, [open, model]);
 
     useEffect(() => {
+
         async function loadModels() {
             try {
                 const data = await getMlModels();
@@ -73,42 +75,24 @@ export default function EditKnowledgeObjectDialog({
         }
 
         void loadModels();
+
     }, []);
-
-    /*const selectedModel = useMemo(() => {
-        if (!model || mlModels.length === 0) {
-            return null;
-        }
-
-        return (
-            mlModels.find((candidate) => candidate.id === model.mlModelId) ?? null
-        );
-    }, [model, mlModels]);*/
-
-
-    const [selectedMlModel, setSelectedMlModel] =
-        useState<MlModelResponse | null>(null);
     
     useEffect(() => {
 
-        if (!model) {
-
-            // eslint-disable-next-line react-hooks/set-state-in-effect
-            setSelectedMlModel(null);
-
+       if (!open || !model || mlModels.length === 0) {
             return;
-
-        }
+       }
 
         const found =
             mlModels.find(
                 candidate => candidate.id === model.mlModelId
             ) ?? null;
 
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelectedMlModel(found);
 
-    }, [model, mlModels]);
-
+    }, [open, model, mlModels]);
 
     async function handleSave() {
         if (!model || !selectedMlModel) {

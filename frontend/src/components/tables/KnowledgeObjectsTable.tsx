@@ -217,7 +217,6 @@ export default function KnowledgeObjectsTable({
                     )}
                 </Box>
             </Box>
-                        
 
             <DataGrid
                 loading={loading}

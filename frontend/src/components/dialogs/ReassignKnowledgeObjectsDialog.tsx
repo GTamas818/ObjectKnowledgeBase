@@ -10,6 +10,7 @@ import {
     TextField,
     Typography
 } from "@mui/material";
+
 import { getMlModels, type MlModelResponse } from "../../api/mlModelApi";
 import type { KnowledgeObjectResponse } from "../../types/knowledgeObject";
 
@@ -30,6 +31,7 @@ export default function ReassignKnowledgeObjectsDialog({
     const [targetModel, setTargetModel] = useState<MlModelResponse | null>(null);
 
     useEffect(() => {
+
         async function loadModels() {
             try {
                 const data = await getMlModels();
@@ -42,18 +44,22 @@ export default function ReassignKnowledgeObjectsDialog({
         if (open) {
             void loadModels();
         }
+
     }, [open]);
 
     useEffect(() => {
+
         if (!open) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             setTargetModel(null);
         }
+
     }, [open]);
 
     return (
         <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle>Reassign Selected Knowledge Objects</DialogTitle>
+
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
                     <Typography variant="body2" color="text.secondary">
@@ -76,8 +82,10 @@ export default function ReassignKnowledgeObjectsDialog({
                     />
                 </Stack>
             </DialogContent>
+
             <DialogActions>
                 <Button onClick={onClose}>Cancel</Button>
+
                 <Button
                     variant="contained"
                     onClick={() => {

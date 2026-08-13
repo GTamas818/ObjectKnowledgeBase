@@ -1,5 +1,9 @@
 package com.objectknowledgebase.backend.exception
 
+import com.objectknowledgebase.backend.storage.StorageErrorType
+
 class StorageException(
-    message: String
-) : RuntimeException(message)
+    val type: StorageErrorType,
+    message: String,
+    cause: Throwable? = null
+): RuntimeException(message, cause)

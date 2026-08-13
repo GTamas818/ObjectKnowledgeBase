@@ -34,12 +34,14 @@ class KnowledgeObjectService(
     ): KnowledgeObject {
         val mlModel = mlModelRepository.findById(request.mlModelId)
             .orElseThrow {
-                ModelNotFoundException("ML model with id '${request.mlModelId}' was not found.")
+                ModelNotFoundException(
+                    "ML model with id '${request.mlModelId}' was not found."
+                )
             }
 
         if (knowledgeObjectRepository.existsByMlModelAndMlLabel(mlModel, request.mlLabel)) {
             throw DuplicateResourceException(
-                "Knowledge object with ml_model_id '${request.mlModelId}' and ml_label '${request.mlLabel}' already exists."
+                "Knowledge object with ml_model '${mlModel.name}-${mlModel.version}' and ml_label '${request.mlLabel}' already exists."
             )
         }
 
@@ -71,11 +73,11 @@ class KnowledgeObjectService(
                 )
             }
 
-        // Check for duplicate mlLabel on the same model, excluding the current entity
+        // Check for duplicate knowledge object on the selected model, excluding the current entity
         val existing = knowledgeObjectRepository.findByMlModelAndMlLabel(mlModel, request.mlLabel)
         if (existing.isPresent && existing.get().id != id) {
             throw DuplicateResourceException(
-                "Knowledge object with ml_model_id '${request.mlModelId}' and ml_label '${request.mlLabel}' already exists."
+                "Knowledge object with ml_model '${mlModel.name}-${mlModel.version}' and ml_label '${request.mlLabel}' already exists."
             )
         }
 
@@ -102,8 +104,11 @@ class KnowledgeObjectService(
     fun findByModel(modelId: Long): List<KnowledgeObject> {
         val mlModel = mlModelRepository.findById(modelId)
             .orElseThrow {
-                ModelNotFoundException("ML model with id '$modelId' was not found.")
+                ModelNotFoundException(
+                    "ML model with id '$modelId' was not found."
+                )
             }
+
         return knowledgeObjectRepository.findByMlModel(mlModel)
     }
 
@@ -116,7 +121,9 @@ class KnowledgeObjectService(
     fun reassign(ids: List<Long>, targetModelId: Long): List<KnowledgeObject> {
         val targetModel = mlModelRepository.findById(targetModelId)
             .orElseThrow {
-                ModelNotFoundException("ML model with id '$targetModelId' was not found.")
+                ModelNotFoundException(
+                    "ML model with id '$targetModelId' was not found."
+                )
             }
 
         val toMove = ids.map { findById(it) }

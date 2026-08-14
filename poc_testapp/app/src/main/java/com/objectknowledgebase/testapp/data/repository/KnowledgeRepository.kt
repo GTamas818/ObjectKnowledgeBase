@@ -4,8 +4,6 @@ import com.objectknowledgebase.testapp.data.dto.MobileKnowledgeListResponse
 import com.objectknowledgebase.testapp.data.dto.MobileKnowledgeResponse
 import com.objectknowledgebase.testapp.data.remote.RetrofitProvider
 import com.objectknowledgebase.testapp.data.storage.DocumentStorage
-import okhttp3.ResponseBody
-import retrofit2.Response
 import java.io.File
 
 class KnowledgeRepository {

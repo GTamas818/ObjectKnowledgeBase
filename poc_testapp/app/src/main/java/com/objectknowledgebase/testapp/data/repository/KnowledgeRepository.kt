@@ -3,8 +3,10 @@ package com.objectknowledgebase.testapp.data.repository
 import com.objectknowledgebase.testapp.data.dto.MobileKnowledgeListResponse
 import com.objectknowledgebase.testapp.data.dto.MobileKnowledgeResponse
 import com.objectknowledgebase.testapp.data.remote.RetrofitProvider
+import com.objectknowledgebase.testapp.data.storage.DocumentStorage
 import okhttp3.ResponseBody
 import retrofit2.Response
+import java.io.File
 
 class KnowledgeRepository {
 
@@ -31,8 +33,20 @@ class KnowledgeRepository {
     }
 
     suspend fun downloadDocument(
-        id: Long
-    ): Response<ResponseBody> {
-        return RetrofitProvider.api.downloadDocument(id)
+        id: Long,
+        fileName: String,
+        storage: DocumentStorage
+    ): File {
+
+        val response = RetrofitProvider.api.downloadDocument(id)
+
+        if (!response.isSuccessful || response.body() == null) {
+            throw Exception("Document download failed.")
+        }
+
+        return storage.saveDocument(
+            fileName,
+            response.body()!!
+        )
     }
 }

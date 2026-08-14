@@ -6,131 +6,198 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.objectknowledgebase.testapp.data.dto.MobileDocumentResponse
+import com.objectknowledgebase.testapp.data.dto.MobileKnowledgeResponse
+import com.objectknowledgebase.testapp.data.storage.DocumentOpener
 import com.objectknowledgebase.testapp.ui.viewmodel.KnowledgeViewModel
+import java.io.File
 
 @Composable
 fun KnowledgeScreen(
     viewModel: KnowledgeViewModel = viewModel()
 ) {
-
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
     var model by remember { mutableStateOf("YOLOv8") }
     var version by remember { mutableStateOf("8.0") }
-    var label by remember { mutableStateOf("coffee_mug") }
+    var label by remember { mutableStateOf("") } // Üresen hagyva listát kér le
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
+        // Kereső mezők
+        item {
+            OutlinedTextField(
+                value = model,
+                onValueChange = { model = it },
+                label = { Text("Model") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        OutlinedTextField(
-            value = model,
-            onValueChange = { model = it },
-            label = { Text("Model") },
-            modifier = Modifier.fillMaxWidth()
-        )
+            Spacer(Modifier.height(8.dp))
 
-        Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = version,
+                onValueChange = { version = it },
+                label = { Text("Version") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        OutlinedTextField(
-            value = version,
-            onValueChange = { version = it },
-            label = { Text("Version") },
-            modifier = Modifier.fillMaxWidth()
-        )
+            Spacer(Modifier.height(8.dp))
 
-        Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = label,
+                onValueChange = { label = it },
+                label = { Text("Label (opcionális)") },
+                modifier = Modifier.fillMaxWidth()
+            )
 
-        OutlinedTextField(
-            value = label,
-            onValueChange = { label = it },
-            label = { Text("Label") },
-            modifier = Modifier.fillMaxWidth()
-        )
+            Spacer(Modifier.height(16.dp))
 
-        Spacer(Modifier.height(16.dp))
-
-        Button(
-            onClick = {
-                viewModel.loadKnowledge(
-                    model,
-                    version,
-                    label
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Lekérdezés")
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        when {
-
-            uiState.isLoading -> {
-
-                CircularProgressIndicator()
-
+            Button(
+                onClick = {
+                    viewModel.loadKnowledge(
+                        model,
+                        version,
+                        label
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoading && !uiState.isDownloading
+            ) {
+                Text("Lekérdezés")
             }
 
-            uiState.error != null -> {
+            Spacer(Modifier.height(24.dp))
 
+            if (uiState.isDownloading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+            }
+
+            if (uiState.isLoading) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            uiState.error?.let {
                 Text(
-                    text = uiState.error!!,
+                    text = it,
                     color = MaterialTheme.colorScheme.error
                 )
-
             }
-
-            uiState.knowledge != null -> {
-
-                Text(
-                    text = uiState.knowledge!!.displayName,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                Text(uiState.knowledge!!.description ?: "")
-
-                Spacer(Modifier.height(16.dp))
-
-                Text(
-                    "Dokumentumok",
-                    style = MaterialTheme.typography.titleMedium
-                )
-
-                Spacer(Modifier.height(8.dp))
-
-                LazyColumn {
-
-                    items(uiState.knowledge!!.documents) { document ->
-
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 8.dp)
-                        ) {
-
-                            Text(
-                                document.fileName,
-                                modifier = Modifier.padding(16.dp)
-                            )
-
-                        }
-
-                    }
-
-                }
-
-            }
-
         }
 
+        // Találatok listája
+        items(uiState.knowledgeList) { knowledge ->
+            KnowledgeItem(
+                knowledge = knowledge,
+                downloadedFiles = uiState.downloadedFiles,
+                isDownloading = uiState.isDownloading,
+                onDownload = { doc ->
+                    viewModel.downloadDocument(context, doc.id, doc.fileName)
+                },
+                onOpen = { file ->
+                    DocumentOpener.open(context, file)
+                }
+            )
+            Spacer(Modifier.height(16.dp))
+        }
     }
+}
 
+@Composable
+fun KnowledgeItem(
+    knowledge: MobileKnowledgeResponse,
+    downloadedFiles: Map<Long, File>,
+    isDownloading: Boolean,
+    onDownload: (MobileDocumentResponse) -> Unit,
+    onOpen: (File) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = knowledge.displayName,
+                style = MaterialTheme.typography.headlineSmall
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(knowledge.description ?: "Nincs leírás")
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                "Dokumentumok",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            knowledge.documents.forEach { document ->
+                DocumentCard(
+                    document = document,
+                    downloadedFile = downloadedFiles[document.id],
+                    isDownloading = isDownloading,
+                    onDownload = { onDownload(document) },
+                    onOpen = { onOpen(it) }
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun DocumentCard(
+    document: MobileDocumentResponse,
+    downloadedFile: File?,
+    isDownloading: Boolean,
+    onDownload: () -> Unit,
+    onOpen: (File) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Text(
+                text = document.fileName,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (downloadedFile == null) {
+                Button(
+                    onClick = onDownload,
+                    enabled = !isDownloading
+                ) {
+                    Text("Letöltés")
+                }
+            } else {
+                Button(
+                    onClick = { onOpen(downloadedFile) }
+                ) {
+                    Text("Megnyitás")
+                }
+            }
+        }
+    }
 }

@@ -1,13 +1,16 @@
 package com.objectknowledgebase.testapp.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.objectknowledgebase.testapp.data.repository.KnowledgeRepository
+import com.objectknowledgebase.testapp.data.storage.DocumentStorage
 import com.objectknowledgebase.testapp.ui.state.KnowledgeUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class KnowledgeViewModel(
@@ -22,34 +25,46 @@ class KnowledgeViewModel(
         version: String,
         label: String
     ) {
+        if (_uiState.value.isLoading) return
 
         viewModelScope.launch {
 
-            _uiState.value = KnowledgeUiState(
-                isLoading = true
-            )
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    knowledgeList = emptyList(),
+                    downloadedFiles = emptyMap(),
+                    error = null
+                )
+            }
 
             Log.d("KnowledgeViewModel", "Loading: $model $version label: $label")
 
             try {
 
-                val response = repository.getKnowledge(
-                    model,
-                    version,
-                    label
-                )
+                val responseList = if (label.isBlank()) {
+                    repository.getAllKnowledge(model, version).knowledgeObjects
+                } else {
+                    listOf(repository.getKnowledge(model, version, label))
+                }
 
-                _uiState.value = KnowledgeUiState(
-                    knowledge = response
-                )
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        knowledgeList = responseList
+                    )
+                }
 
-                Log.d("KnowledgeViewModel", "Loaded: ${response.displayName}")
+                Log.d("KnowledgeViewModel", "Loaded ${responseList.size} objects")
 
             } catch (e: Exception) {
 
-                _uiState.value = KnowledgeUiState(
-                    error = e.message ?: "Unknown error"
-                )
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.message ?: "Unknown error"
+                    )
+                }
 
                 Log.e("KnowledgeViewModel", "Error", e)
 
@@ -57,5 +72,45 @@ class KnowledgeViewModel(
 
         }
 
+    }
+
+    fun downloadDocument(
+        context: Context,
+        id: Long,
+        fileName: String
+    ) {
+        viewModelScope.launch {
+
+            _uiState.update { it.copy(isDownloading = true, error = null) }
+
+            try {
+
+                val storage = DocumentStorage(context)
+
+                val file = repository.downloadDocument(
+                    id,
+                    fileName,
+                    storage
+                )
+
+                _uiState.update {
+                    it.copy(
+                        isDownloading = false,
+                        downloadedFiles = it.downloadedFiles + (id to file)
+                    )
+                }
+
+            } catch (e: Exception) {
+
+                Log.e("KnowledgeViewModel", "Download error", e)
+
+                _uiState.update {
+                    it.copy(
+                        isDownloading = false,
+                        error = "Download error: ${e.message}"
+                    )
+                }
+            }
+        }
     }
 }

@@ -31,6 +31,9 @@ import com.google.ar.core.Frame
 abstract class ObjectDetector(val context: Context) {
   val yuvConverter = YuvToRgbConverter(context)
 
+  abstract val modelName: String
+  abstract val modelVersion: String
+
   /**
    * Infers a list of [DetectedObjectResult] given a camera image frame, which contains a confidence level,
    * a label, and a pixel coordinate on the image which is believed to be the center of the object.

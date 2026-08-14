@@ -28,15 +28,21 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InfoScreen(
+    modelName: String,
+    modelVersion: String,
     onBack: () -> Unit,
     viewModel: KnowledgeViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
-    var model by remember { mutableStateOf("YOLOv8") }
-    var version by remember { mutableStateOf("8.0") }
+    var model by remember { mutableStateOf(modelName) }
+    var version by remember { mutableStateOf(modelVersion) }
     var label by remember { mutableStateOf("") } // Üresen hagyva listát kér le
+
+    androidx.compose.runtime.LaunchedEffect(modelName, modelVersion) {
+        viewModel.loadKnowledge(modelName, modelVersion, "")
+    }
 
     Scaffold(
         topBar = {

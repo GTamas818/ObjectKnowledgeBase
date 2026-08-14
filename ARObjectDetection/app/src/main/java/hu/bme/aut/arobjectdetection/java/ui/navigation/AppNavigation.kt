@@ -47,12 +47,21 @@ fun AppNavigation(
                         renderer = renderer,
                         viewModel = viewModel,
                         arCoreSessionHelper = arCoreSessionHelper,
-                        onInfoClick = { backStack.add(Screen.Info) }
+                        onInfoClick = {
+                            backStack.add(
+                                Screen.Info(
+                                    modelName = renderer.currentAnalyzer.modelName,
+                                    modelVersion = renderer.currentAnalyzer.modelVersion
+                                )
+                            )
+                        }
                     )
                 }
 
-                entry<Screen.Info> {
+                entry<Screen.Info> { key ->
                     InfoScreen(
+                        modelName = key.modelName,
+                        modelVersion = key.modelVersion,
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

@@ -36,6 +36,9 @@ class MLKitObjectDetector(context: Activity) : ObjectDetector(context) {
   val model = LocalModel.Builder().setAssetFilePath("mobilenet_v2.tflite").build()
   val builder = CustomObjectDetectorOptions.Builder(model)
 
+  override val modelName: String = "YOLOv8"
+  override val modelVersion: String = "8.1"
+
   // For the ML Kit default model, use the following:
   // val builder = ObjectDetectorOptions.Builder()
 

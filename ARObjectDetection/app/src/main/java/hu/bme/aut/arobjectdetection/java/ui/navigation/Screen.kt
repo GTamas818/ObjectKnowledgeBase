@@ -11,5 +11,5 @@ sealed interface Screen : NavKey {
     data object AR : Screen
     
     @Serializable
-    data object Info : Screen
+    data class Info(val modelName: String, val modelVersion: String) : Screen
 }

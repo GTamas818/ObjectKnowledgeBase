@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class KnowledgeViewModel(
-    private val repository: KnowledgeRepository = KnowledgeRepository()
+    private val repository: KnowledgeRepository = KnowledgeRepository.getInstance()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(KnowledgeUiState())

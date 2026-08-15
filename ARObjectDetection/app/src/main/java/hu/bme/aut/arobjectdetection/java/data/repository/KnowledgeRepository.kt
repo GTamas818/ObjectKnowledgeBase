@@ -9,7 +9,18 @@ import hu.bme.aut.arobjectdetection.java.data.remote.RetrofitProvider
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentStorage
 import java.io.File
 
-class KnowledgeRepository {
+class KnowledgeRepository private constructor() {
+
+    companion object {
+        @Volatile
+        private var instance: KnowledgeRepository? = null
+
+        fun getInstance(): KnowledgeRepository {
+            return instance ?: synchronized(this) {
+                instance ?: KnowledgeRepository().also { instance = it }
+            }
+        }
+    }
 
     suspend fun getKnowledge(
         name: String,

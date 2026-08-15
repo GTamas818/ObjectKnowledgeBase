@@ -88,7 +88,17 @@ class MainActivity : AppCompatActivity() {
       onScanningStateChanged = { viewModel.setScanningActive(it) },
       onResetEnabledChanged = { viewModel.setResetEnabled(it) },
       onSnackbarRequested = { viewModel.showSnackbar(it) },
-      onObjectDetected = { viewModel.addDetectedLabel(it) }
+      onObjectDetected = { label ->
+          viewModel.addDetectedLabel(label)
+          viewModel.fetchDisplayName(
+              label = label,
+              model = renderer.currentAnalyzer.modelName,
+              version = renderer.currentAnalyzer.modelVersion
+          )
+      },
+      displayNameProvider = { label ->
+          viewModel.displayNameMap[label] ?: label
+      }
     )
     
     viewModel.setOnScanTriggered { renderer.onScanTriggered() }

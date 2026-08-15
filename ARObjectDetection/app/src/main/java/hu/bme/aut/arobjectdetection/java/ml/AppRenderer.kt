@@ -72,17 +72,20 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   private var onResetEnabledChanged: ((Boolean) -> Unit)? = null
   private var onSnackbarRequested: ((String) -> Unit)? = null
   private var onObjectDetected: ((String) -> Unit)? = null
+  private var displayNameProvider: ((String) -> String)? = null
 
   fun setCallbacks(
     onScanningStateChanged: (Boolean) -> Unit,
     onResetEnabledChanged: (Boolean) -> Unit,
     onSnackbarRequested: (String) -> Unit,
-    onObjectDetected: (String) -> Unit
+    onObjectDetected: (String) -> Unit,
+    displayNameProvider: (String) -> String
   ) {
     this.onScanningStateChanged = onScanningStateChanged
     this.onResetEnabledChanged = onResetEnabledChanged
     this.onSnackbarRequested = onSnackbarRequested
     this.onObjectDetected = onObjectDetected
+    this.displayNameProvider = displayNameProvider
   }
 
   fun onScanTriggered() {
@@ -193,12 +196,15 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     for (arDetectedObject in arLabeledAnchors) {
       val anchor = arDetectedObject.anchor
       if (anchor.trackingState != TrackingState.TRACKING) continue
+      
+      val displayLabel = displayNameProvider?.invoke(arDetectedObject.label) ?: arDetectedObject.label
+      
       labelRenderer.draw(
         render,
         viewProjectionMatrix,
         anchor.pose,
         camera.pose,
-        arDetectedObject.label
+        displayLabel
       )
       val arrowPose = anchor.pose.compose(Pose.makeTranslation(0f, 0.2f, 0f))
       objectRenderer.draw(render, viewMatrix, projectionMatrix, arrowPose, 0.05f, 0f, 90f, 0f)

@@ -71,15 +71,18 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   private var onScanningStateChanged: ((Boolean) -> Unit)? = null
   private var onResetEnabledChanged: ((Boolean) -> Unit)? = null
   private var onSnackbarRequested: ((String) -> Unit)? = null
+  private var onObjectDetected: ((String) -> Unit)? = null
 
   fun setCallbacks(
     onScanningStateChanged: (Boolean) -> Unit,
     onResetEnabledChanged: (Boolean) -> Unit,
-    onSnackbarRequested: (String) -> Unit
+    onSnackbarRequested: (String) -> Unit,
+    onObjectDetected: (String) -> Unit
   ) {
     this.onScanningStateChanged = onScanningStateChanged
     this.onResetEnabledChanged = onResetEnabledChanged
     this.onSnackbarRequested = onSnackbarRequested
+    this.onObjectDetected = onObjectDetected
   }
 
   fun onScanTriggered() {
@@ -168,6 +171,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
       val anchors = objects.mapNotNull { obj ->
         val (atX, atY) = obj.centerCoordinate
         val anchor = createAnchor(atX.toFloat(), atY.toFloat(), frame) ?: return@mapNotNull null
+        onObjectDetected?.invoke(obj.label)
         ARLabeledAnchor(anchor, obj.label)
       }
       arLabeledAnchors.addAll(anchors)

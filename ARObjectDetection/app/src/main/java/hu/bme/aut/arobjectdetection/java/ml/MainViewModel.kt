@@ -18,6 +18,9 @@ class MainViewModel : ViewModel() {
     var snackbarMessage by mutableStateOf<String?>(null)
         private set
 
+    var detectedLabels by mutableStateOf(setOf<String>())
+        private set
+
     private var onScanTriggered: (() -> Unit)? = null
     private var onResetTriggered: (() -> Unit)? = null
 
@@ -37,6 +40,15 @@ class MainViewModel : ViewModel() {
 
     fun triggerReset() {
         onResetTriggered?.invoke()
+        clearDetectedLabels()
+    }
+
+    fun addDetectedLabel(label: String) {
+        detectedLabels = detectedLabels + label
+    }
+
+    fun clearDetectedLabels() {
+        detectedLabels = emptySet()
     }
 
     fun setScanningActive(active: Boolean) {

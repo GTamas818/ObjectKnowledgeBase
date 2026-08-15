@@ -1,3 +1,6 @@
+/*
+ * Copyright 2026 Tamas Gal - All Rights Reserved
+ */
 package hu.bme.aut.arobjectdetection.java.ui.viewmodel
 
 import android.content.Context
@@ -6,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.bme.aut.arobjectdetection.java.data.repository.KnowledgeRepository
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentStorage
+import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
 import hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,36 +25,36 @@ class KnowledgeViewModel(
     val uiState: StateFlow<KnowledgeUiState> = _uiState.asStateFlow()
 
     fun loadKnowledge(
-        model: String,
+        name: String,
         version: String,
         label: String
     ) {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isLoadingModel) return
 
         viewModelScope.launch {
 
             _uiState.update {
                 it.copy(
-                    isLoading = true,
+                    isLoadingModel = true,
                     knowledgeList = emptyList(),
                     downloadedFiles = emptyMap(),
                     error = null
                 )
             }
 
-            Log.d("KnowledgeViewModel", "Loading: $model $version label: $label")
+            Log.d("KnowledgeViewModel", "Loading: $name $version label: $label")
 
             try {
 
                 val responseList = if (label.isBlank()) {
-                    repository.getAllKnowledge(model, version).knowledgeObjects
+                    repository.getAllKnowledge(name, version).knowledgeObjects
                 } else {
-                    listOf(repository.getKnowledge(model, version, label))
+                    listOf(repository.getKnowledge(name, version, label))
                 }
 
                 _uiState.update {
                     it.copy(
-                        isLoading = false,
+                        isLoadingModel = false,
                         knowledgeList = responseList
                     )
                 }
@@ -61,7 +65,7 @@ class KnowledgeViewModel(
 
                 _uiState.update {
                     it.copy(
-                        isLoading = false,
+                        isLoadingModel = false,
                         error = e.message ?: "Unknown error"
                     )
                 }
@@ -72,6 +76,51 @@ class KnowledgeViewModel(
 
         }
 
+    }
+
+    fun loadKnowledgeForLabels(
+        name: String,
+        version: String,
+        labels: List<String>
+    ) {
+        if (_uiState.value.isLoadingLabels) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isLoadingLabels = true,
+                    labelKnowledgeList = emptyList(),
+                    error = null
+                )
+            }
+
+            try {
+                val results = mutableListOf<MobileKnowledgeResponse>()
+                labels.forEach { label ->
+                    try {
+                        val response = repository.getKnowledge(name, version, label)
+                        results.add(response)
+                    } catch (e: Exception) {
+                        // Skip if 404 or other error for a specific label
+                        Log.w("KnowledgeViewModel", "Failed to fetch for label: $label", e)
+                    }
+                }
+
+                _uiState.update {
+                    it.copy(
+                        isLoadingLabels = false,
+                        labelKnowledgeList = results
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingLabels = false,
+                        error = e.message ?: "Unknown error"
+                    )
+                }
+            }
+        }
     }
 
     fun downloadDocument(

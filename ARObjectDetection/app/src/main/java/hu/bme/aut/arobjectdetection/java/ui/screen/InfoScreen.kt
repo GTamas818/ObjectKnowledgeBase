@@ -6,15 +6,19 @@ package hu.bme.aut.arobjectdetection.java.ui.screen
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,6 +34,7 @@ import java.io.File
 fun InfoScreen(
     modelName: String,
     modelVersion: String,
+    detectedLabels: List<String>,
     onBack: () -> Unit,
     viewModel: KnowledgeViewModel = viewModel()
 ) {
@@ -38,111 +43,191 @@ fun InfoScreen(
 
     var model by remember { mutableStateOf(modelName) }
     var version by remember { mutableStateOf(modelVersion) }
-    var label by remember { mutableStateOf("") } // Üresen hagyva listát kér le
+    var label by remember { mutableStateOf("") }
 
-    androidx.compose.runtime.LaunchedEffect(modelName, modelVersion) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+
+    LaunchedEffect(Unit) {
         viewModel.loadKnowledge(modelName, modelVersion, "")
+        viewModel.loadKnowledgeForLabels(modelName, modelVersion, detectedLabels)
     }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Knowledge Objects Info") },
+                title = { 
+                    Text(if (pagerState.currentPage == 0) "Knowledge Info" else "Detected Labels") 
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
-        ) {
-            // Kereső mezők
-            item {
-                OutlinedTextField(
-                    value = model,
-                    onValueChange = { model = it },
-                    label = { Text("Model") },
-                    modifier = Modifier.fillMaxWidth()
+        Column(modifier = Modifier.padding(padding)) {
+            // Page indicator or tabs could go here
+            TabRow(selectedTabIndex = pagerState.currentPage) {
+                Tab(
+                    selected = pagerState.currentPage == 0,
+                    onClick = { /* Scroll to page 0 */ },
+                    text = { Text("Model Search") }
                 )
-
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = version,
-                    onValueChange = { version = it },
-                    label = { Text("Version") },
-                    modifier = Modifier.fillMaxWidth()
+                Tab(
+                    selected = pagerState.currentPage == 1,
+                    onClick = { /* Scroll to page 1 */ },
+                    text = { Text("Detected Objects") }
                 )
+            }
 
-                Spacer(Modifier.height(8.dp))
-
-                OutlinedTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text("Label (opcionális)") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                Button(
-                    onClick = {
-                        viewModel.loadKnowledge(
-                            model,
-                            version,
-                            label
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !uiState.isLoading && !uiState.isDownloading
-                ) {
-                    Text("Lekérdezés")
-                }
-
-                Spacer(Modifier.height(24.dp))
-
-                if (uiState.isDownloading) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(8.dp))
-                }
-
-                if (uiState.isLoading) {
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                uiState.error?.let {
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.error
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                verticalAlignment = Alignment.Top
+            ) { pageIndex ->
+                if (pageIndex == 0) {
+                    SearchPage(
+                        model = model,
+                        onModelChange = { model = it },
+                        version = version,
+                        onVersionChange = { version = it },
+                        label = label,
+                        onLabelChange = { label = it },
+                        uiState = uiState,
+                        onLoadClick = { viewModel.loadKnowledge(model, version, label) },
+                        onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
+                        onOpen = { DocumentOpener.open(context, it) }
+                    )
+                } else {
+                    LabelsPage(
+                        uiState = uiState,
+                        onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
+                        onOpen = { DocumentOpener.open(context, it) }
                     )
                 }
             }
+        }
+    }
+}
 
-            // Találatok listája
-            items(uiState.knowledgeList) { knowledge ->
-                KnowledgeItem(
-                    knowledge = knowledge,
-                    downloadedFiles = uiState.downloadedFiles,
-                    isDownloading = uiState.isDownloading,
-                    onDownload = { doc ->
-                        viewModel.downloadDocument(context, doc.id, doc.fileName)
-                    },
-                    onOpen = { file ->
-                        DocumentOpener.open(context, file)
-                    }
-                )
-                Spacer(Modifier.height(16.dp))
+@Composable
+fun SearchPage(
+    model: String,
+    onModelChange: (String) -> Unit,
+    version: String,
+    onVersionChange: (String) -> Unit,
+    label: String,
+    onLabelChange: (String) -> Unit,
+    uiState: hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState,
+    onLoadClick: () -> Unit,
+    onDownload: (MobileDocumentResponse) -> Unit,
+    onOpen: (File) -> Unit
+) {
+    val context = LocalContext.current
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        item {
+            OutlinedTextField(
+                value = model,
+                onValueChange = onModelChange,
+                label = { Text("Model") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = version,
+                onValueChange = onVersionChange,
+                label = { Text("Version") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = label,
+                onValueChange = onLabelChange,
+                label = { Text("Label (optional)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = onLoadClick,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !uiState.isLoadingModel && !uiState.isDownloading
+            ) {
+                Text("Query")
+            }
+
+            Spacer(Modifier.height(24.dp))
+
+            if (uiState.isDownloading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+            }
+
+            if (uiState.isLoadingModel) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            uiState.error?.let {
+                Text(text = it, color = MaterialTheme.colorScheme.error)
+            }
+        }
+
+        items(uiState.knowledgeList) { knowledge ->
+            KnowledgeItem(
+                knowledge = knowledge,
+                downloadedFiles = uiState.downloadedFiles,
+                isDownloading = uiState.isDownloading,
+                onDownload = onDownload,
+                onOpen = onOpen
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun LabelsPage(
+    uiState: hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState,
+    onDownload: (MobileDocumentResponse) -> Unit,
+    onOpen: (File) -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (uiState.isLoadingLabels) {
+            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+        } else if (uiState.labelKnowledgeList.isEmpty()) {
+            Text(
+                text = "There is no data to be displayed.",
+                modifier = Modifier.align(Alignment.Center),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                items(uiState.labelKnowledgeList) { knowledge ->
+                    KnowledgeItem(
+                        knowledge = knowledge,
+                        downloadedFiles = uiState.downloadedFiles,
+                        isDownloading = uiState.isDownloading,
+                        onDownload = onDownload,
+                        onOpen = onOpen
+                    )
+                    Spacer(Modifier.height(16.dp))
+                }
             }
         }
     }
@@ -170,12 +255,12 @@ fun KnowledgeItem(
 
             Spacer(Modifier.height(8.dp))
 
-            Text(knowledge.description ?: "Nincs leírás")
+            Text(knowledge.description ?: "No description")
 
             Spacer(Modifier.height(16.dp))
 
             Text(
-                "Dokumentumok",
+                "Documents",
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -224,13 +309,13 @@ fun DocumentCard(
                     onClick = onDownload,
                     enabled = !isDownloading
                 ) {
-                    Text("Letöltés")
+                    Text("Download")
                 }
             } else {
                 Button(
                     onClick = { onOpen(downloadedFile) }
                 ) {
-                    Text("Megnyitás")
+                    Text("Open")
                 }
             }
         }

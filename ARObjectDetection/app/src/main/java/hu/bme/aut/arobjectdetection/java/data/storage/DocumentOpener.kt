@@ -1,3 +1,6 @@
+/*
+ * Copyright 2026 Tamas Gal - All Rights Reserved
+ */
 package hu.bme.aut.arobjectdetection.java.data.storage
 
 import android.content.Context

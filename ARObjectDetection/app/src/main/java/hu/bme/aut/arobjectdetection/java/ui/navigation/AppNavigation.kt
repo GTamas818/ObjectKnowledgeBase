@@ -51,7 +51,8 @@ fun AppNavigation(
                             backStack.add(
                                 Screen.Info(
                                     modelName = renderer.currentAnalyzer.modelName,
-                                    modelVersion = renderer.currentAnalyzer.modelVersion
+                                    modelVersion = renderer.currentAnalyzer.modelVersion,
+                                    detectedLabels = viewModel.detectedLabels.toList()
                                 )
                             )
                         }
@@ -62,6 +63,7 @@ fun AppNavigation(
                     InfoScreen(
                         modelName = key.modelName,
                         modelVersion = key.modelVersion,
+                        detectedLabels = key.detectedLabels,
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

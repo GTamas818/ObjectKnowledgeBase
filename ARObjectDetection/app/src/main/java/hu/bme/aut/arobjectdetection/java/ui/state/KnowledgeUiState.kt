@@ -1,3 +1,6 @@
+/*
+ * Copyright 2026 Tamas Gal - All Rights Reserved
+ */
 package hu.bme.aut.arobjectdetection.java.ui.state
 
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
@@ -5,11 +8,15 @@ import java.io.File
 
 data class KnowledgeUiState(
 
-    val isLoading: Boolean = false,
+    val isLoadingModel: Boolean = false,
+
+    val isLoadingLabels: Boolean = false,
 
     val isDownloading: Boolean = false,
 
     val knowledgeList: List<MobileKnowledgeResponse> = emptyList(),
+
+    val labelKnowledgeList: List<MobileKnowledgeResponse> = emptyList(),
 
     val downloadedFiles: Map<Long, File> = emptyMap(),
 

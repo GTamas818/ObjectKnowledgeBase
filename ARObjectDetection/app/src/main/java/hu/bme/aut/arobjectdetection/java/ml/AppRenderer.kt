@@ -19,6 +19,7 @@ package hu.bme.aut.arobjectdetection.java.ml
 
 import android.opengl.Matrix
 import android.util.Log
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.ar.core.Anchor
@@ -38,14 +39,15 @@ import hu.bme.aut.arobjectdetection.java.ml.render.PointCloudRender
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.NotYetAvailableException
 import com.google.ar.core.exceptions.SessionPausedException
-import java.util.Collections
+import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import java.util.Collections.synchronizedList
 
 /**
- * Renders the HelloAR application into using our example Renderer.
+ * Renders the ARObjectDetection application into using various Renderers.
  */
 class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, SampleRender.Renderer, CoroutineScope by MainScope() {
   companion object {
@@ -62,7 +64,23 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   val projectionMatrix = FloatArray(16)
   val viewProjectionMatrix = FloatArray(16)
 
-  val arLabeledAnchors = Collections.synchronizedList(mutableListOf<ARLabeledAnchor>())
+  private val tempVec4 = FloatArray(4)
+  private val tempResultVec4 = FloatArray(4)
+
+  private fun worldToScreen(worldPos: FloatArray): Offset {
+    tempVec4[0] = worldPos[0]
+    tempVec4[1] = worldPos[1]
+    tempVec4[2] = worldPos[2]
+    tempVec4[3] = 1.0f
+    Matrix.multiplyMV(tempResultVec4, 0, viewProjectionMatrix, 0, tempVec4, 0)
+    val w = tempResultVec4[3]
+    return Offset(
+      x = (tempResultVec4[0] / w + 1.0f) / 2.0f * viewportWidth,
+      y = (1.0f - tempResultVec4[1] / w) / 2.0f * viewportHeight
+    )
+  }
+
+  val arLabeledAnchors = synchronizedList(mutableListOf<ARLabeledAnchor>())
   var scanButtonWasPressed = false
 
   val mlKitAnalyzer = MLKitObjectDetector(activity)
@@ -73,19 +91,35 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   private var onSnackbarRequested: ((String) -> Unit)? = null
   private var onObjectDetected: ((String) -> Unit)? = null
   private var displayNameProvider: ((String) -> String)? = null
+  private var onObjectSelected: ((String?) -> Unit)? = null
+  private var onSelectedObjectPositionChanged: ((Offset?) -> Unit)? = null
+
+  var selectedLabel: String? = null
+
+  private var viewportWidth = 1
+  private var viewportHeight = 1
+  private var pendingTap: Pair<Float, Float>? = null
 
   fun setCallbacks(
     onScanningStateChanged: (Boolean) -> Unit,
     onResetEnabledChanged: (Boolean) -> Unit,
     onSnackbarRequested: (String) -> Unit,
     onObjectDetected: (String) -> Unit,
-    displayNameProvider: (String) -> String
+    displayNameProvider: (String) -> String,
+    onObjectSelected: (String?) -> Unit,
+    onSelectedObjectPositionChanged: (Offset?) -> Unit
   ) {
     this.onScanningStateChanged = onScanningStateChanged
     this.onResetEnabledChanged = onResetEnabledChanged
     this.onSnackbarRequested = onSnackbarRequested
     this.onObjectDetected = onObjectDetected
     this.displayNameProvider = displayNameProvider
+    this.onObjectSelected = onObjectSelected
+    this.onSelectedObjectPositionChanged = onSelectedObjectPositionChanged
+  }
+
+  fun handleTap(x: Float, y: Float) {
+    pendingTap = x to y
   }
 
   fun onScanTriggered() {
@@ -117,6 +151,8 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
 
   override fun onSurfaceChanged(render: SampleRender?, width: Int, height: Int) {
     displayRotationHelper.onSurfaceChanged(width, height)
+    viewportWidth = width
+    viewportHeight = height
   }
 
   var objectResults: List<DetectedObjectResult>? = null
@@ -208,6 +244,48 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
       )
       val arrowPose = anchor.pose.compose(Pose.makeTranslation(0f, 0.2f, 0f))
       objectRenderer.draw(render, viewMatrix, projectionMatrix, arrowPose, 0.05f, 0f, 90f, 0f)
+    }
+
+    // Hit Testing & Selection logic
+    val tap = pendingTap
+    if (tap != null) {
+      pendingTap = null
+      val (tx, ty) = tap
+      var closestLabel: String? = null
+      var minDistance = 100f // 100px threshold
+
+      synchronized(arLabeledAnchors) {
+        for (arDetectedObject in arLabeledAnchors) {
+          if (arDetectedObject.anchor.trackingState != TrackingState.TRACKING) continue
+          val screenPos = worldToScreen(arDetectedObject.anchor.pose.translation)
+          val distance = sqrt((screenPos.x - tx) * (screenPos.x - tx) + (screenPos.y - ty) * (screenPos.y - ty))
+          if (distance < minDistance) {
+            minDistance = distance
+            closestLabel = arDetectedObject.label
+          }
+        }
+      }
+      launch(Dispatchers.Main) {
+        onObjectSelected?.invoke(closestLabel)
+      }
+    }
+
+    // Update position of selected object
+    val selected = selectedLabel
+    if (selected != null) {
+      synchronized(arLabeledAnchors) {
+        val anchor = arLabeledAnchors.find { it.label == selected && it.anchor.trackingState == TrackingState.TRACKING }
+        if (anchor != null) {
+          val screenPos = worldToScreen(anchor.anchor.pose.translation)
+          launch(Dispatchers.Main) {
+            onSelectedObjectPositionChanged?.invoke(screenPos)
+          }
+        } else {
+          launch(Dispatchers.Main) {
+            onSelectedObjectPositionChanged?.invoke(null)
+          }
+        }
+      }
     }
   }
 

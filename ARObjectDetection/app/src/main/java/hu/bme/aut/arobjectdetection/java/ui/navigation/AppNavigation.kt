@@ -47,12 +47,13 @@ fun AppNavigation(
                         renderer = renderer,
                         viewModel = viewModel,
                         arCoreSessionHelper = arCoreSessionHelper,
-                        onInfoClick = {
+                        onInfoClick = { label ->
                             backStack.add(
                                 Screen.Info(
                                     modelName = renderer.currentAnalyzer.modelName,
                                     modelVersion = renderer.currentAnalyzer.modelVersion,
-                                    detectedLabels = viewModel.detectedLabels.toList()
+                                    detectedLabels = viewModel.detectedLabels.toList(),
+                                    highlightedLabel = label
                                 )
                             )
                         }
@@ -64,6 +65,7 @@ fun AppNavigation(
                         modelName = key.modelName,
                         modelVersion = key.modelVersion,
                         detectedLabels = key.detectedLabels,
+                        highlightedLabel = key.highlightedLabel,
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

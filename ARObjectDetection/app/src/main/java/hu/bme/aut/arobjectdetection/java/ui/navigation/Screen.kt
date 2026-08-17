@@ -14,6 +14,7 @@ sealed interface Screen : NavKey {
     data class Info(
         val modelName: String,
         val modelVersion: String,
-        val detectedLabels: List<String>
+        val detectedLabels: List<String>,
+        val highlightedLabel: String? = null
     ) : Screen
 }

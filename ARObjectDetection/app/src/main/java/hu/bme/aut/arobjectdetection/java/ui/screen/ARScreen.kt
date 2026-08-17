@@ -3,9 +3,12 @@
  */
 package hu.bme.aut.arobjectdetection.java.ui.screen
 
+import android.annotation.SuppressLint
 import android.opengl.GLSurfaceView
+import android.view.MotionEvent
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -18,8 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -29,16 +34,18 @@ import hu.bme.aut.arobjectdetection.java.ml.AppRenderer
 import hu.bme.aut.arobjectdetection.java.ml.ARCoreSessionLifecycleHelper
 import hu.bme.aut.arobjectdetection.java.ml.MainViewModel
 import hu.bme.aut.arobjectdetection.ml.R
+import kotlin.math.roundToInt
 
 @Composable
 fun ARScreen(
     renderer: AppRenderer,
     viewModel: MainViewModel,
     arCoreSessionHelper: ARCoreSessionLifecycleHelper,
-    onInfoClick: () -> Unit
+    onInfoClick: (String?) -> Unit
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceView by remember { mutableStateOf<GLSurfaceView?>(null) }
+    val density = LocalDensity.current
 
     Box(modifier = Modifier.fillMaxSize()) {
         ARView(
@@ -58,8 +65,65 @@ fun ARScreen(
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(16.dp),
-            onClick = onInfoClick
+            onClick = { onInfoClick(null) }
         )
+
+        // Floating Info Card
+        val selectedLabel = viewModel.selectedLabel
+        val screenPos = viewModel.selectedObjectScreenPosition
+        val knowledge = selectedLabel?.let { viewModel.knowledgeMap[it] }
+
+        if (selectedLabel != null && screenPos != null && knowledge != null) {
+            val offsetX = with(density) { screenPos.x.toDp() }
+            val offsetY = with(density) { screenPos.y.toDp() }
+
+            Card(
+                modifier = Modifier
+                    .offset(x = offsetX, y = offsetY)
+                    .widthIn(max = 200.dp)
+                    .padding(8.dp)
+                    .clickable { /* prevent click through */ },
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = knowledge.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        IconButton(
+                            onClick = { viewModel.selectLabel(null); renderer.selectedLabel = null },
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Icon(Icons.Default.Clear, contentDescription = "Close", modifier = Modifier.size(16.dp))
+                        }
+                    }
+                    if (!knowledge.description.isNullOrBlank()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = knowledge.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 3
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { onInfoClick(selectedLabel) },
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text("Details", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
 
         BottomControls(
             modifier = Modifier
@@ -81,6 +145,7 @@ fun ARScreen(
     }
 }
 
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 fun ARView(
     renderer: AppRenderer,
@@ -91,6 +156,12 @@ fun ARView(
             GLSurfaceView(ctx).apply {
                 SampleRender(this, renderer, ctx.assets)
                 onSurfaceViewCreated(this)
+                setOnTouchListener { _, event ->
+                    if (event.action == MotionEvent.ACTION_UP) {
+                        renderer.handleTap(event.x, event.y)
+                    }
+                    true
+                }
             }
         },
         modifier = Modifier.fillMaxSize()

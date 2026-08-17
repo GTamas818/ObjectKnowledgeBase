@@ -92,14 +92,21 @@ class MainActivity : AppCompatActivity() {
       onSnackbarRequested = { viewModel.showSnackbar(it) },
       onObjectDetected = { label ->
           viewModel.addDetectedLabel(label)
-          viewModel.fetchDisplayName(
+          viewModel.fetchKnowledge(
               label = label,
-              model = renderer.currentAnalyzer.modelName,
+              name = renderer.currentAnalyzer.modelName,
               version = renderer.currentAnalyzer.modelVersion
           )
       },
       displayNameProvider = { label ->
           viewModel.displayNameMap[label] ?: label
+      },
+      onObjectSelected = { label ->
+          viewModel.selectLabel(label)
+          renderer.selectedLabel = label
+      },
+      onSelectedObjectPositionChanged = { position ->
+          viewModel.updateSelectedObjectPosition(position)
       }
     )
     

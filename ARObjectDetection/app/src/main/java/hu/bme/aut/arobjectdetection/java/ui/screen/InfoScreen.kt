@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileDocumentResponse
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentOpener
+import hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.KnowledgeViewModel
 import java.io.File
 
@@ -35,20 +36,25 @@ fun InfoScreen(
     modelName: String,
     modelVersion: String,
     detectedLabels: List<String>,
+    highlightedLabel: String? = null,
     onBack: () -> Unit,
     viewModel: KnowledgeViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
-    var model by remember { mutableStateOf(modelName) }
+    var name by remember { mutableStateOf(modelName) }
     var version by remember { mutableStateOf(modelVersion) }
-    var label by remember { mutableStateOf("") }
+    var label by remember { mutableStateOf(highlightedLabel ?: "") }
 
     val pagerState = rememberPagerState(pageCount = { 2 })
 
     LaunchedEffect(Unit) {
-        viewModel.loadKnowledge(modelName, modelVersion, "")
+        if (!highlightedLabel.isNullOrBlank()) {
+            viewModel.loadKnowledge(modelName, modelVersion, highlightedLabel)
+        } else {
+            viewModel.loadKnowledge(modelName, modelVersion, "")
+        }
         viewModel.loadKnowledgeForLabels(modelName, modelVersion, detectedLabels)
     }
 
@@ -88,14 +94,14 @@ fun InfoScreen(
             ) { pageIndex ->
                 if (pageIndex == 0) {
                     SearchPage(
-                        model = model,
-                        onModelChange = { model = it },
+                        name = name,
+                        onNameChange = { name = it },
                         version = version,
                         onVersionChange = { version = it },
                         label = label,
                         onLabelChange = { label = it },
                         uiState = uiState,
-                        onLoadClick = { viewModel.loadKnowledge(model, version, label) },
+                        onLoadClick = { viewModel.loadKnowledge(name, version, label) },
                         onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
                         onOpen = { DocumentOpener.open(context, it) }
                     )
@@ -113,18 +119,17 @@ fun InfoScreen(
 
 @Composable
 fun SearchPage(
-    model: String,
-    onModelChange: (String) -> Unit,
+    name: String,
+    onNameChange: (String) -> Unit,
     version: String,
     onVersionChange: (String) -> Unit,
     label: String,
     onLabelChange: (String) -> Unit,
-    uiState: hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState,
+    uiState: KnowledgeUiState,
     onLoadClick: () -> Unit,
     onDownload: (MobileDocumentResponse) -> Unit,
     onOpen: (File) -> Unit
 ) {
-    val context = LocalContext.current
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -132,8 +137,8 @@ fun SearchPage(
     ) {
         item {
             OutlinedTextField(
-                value = model,
-                onValueChange = onModelChange,
+                value = name,
+                onValueChange = onNameChange,
                 label = { Text("Model") },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -199,7 +204,7 @@ fun SearchPage(
 
 @Composable
 fun LabelsPage(
-    uiState: hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState,
+    uiState: KnowledgeUiState,
     onDownload: (MobileDocumentResponse) -> Unit,
     onOpen: (File) -> Unit
 ) {

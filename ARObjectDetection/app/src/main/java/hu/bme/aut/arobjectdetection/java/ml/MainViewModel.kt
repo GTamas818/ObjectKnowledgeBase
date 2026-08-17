@@ -6,8 +6,10 @@ package hu.bme.aut.arobjectdetection.java.ml
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
 import hu.bme.aut.arobjectdetection.java.data.repository.KnowledgeRepository
 import kotlinx.coroutines.launch
 
@@ -28,6 +30,15 @@ class MainViewModel(
         private set
 
     var displayNameMap by mutableStateOf(mapOf<String, String>())
+        private set
+
+    var knowledgeMap by mutableStateOf(mapOf<String, MobileKnowledgeResponse>())
+        private set
+
+    var selectedLabel by mutableStateOf<String?>(null)
+        private set
+
+    var selectedObjectScreenPosition by mutableStateOf<Offset?>(null)
         private set
 
     private var onScanTriggered: (() -> Unit)? = null
@@ -56,22 +67,37 @@ class MainViewModel(
         detectedLabels = detectedLabels + label
     }
 
-    fun fetchDisplayName(label: String, model: String, version: String) {
-        if (displayNameMap.containsKey(label)) return
+    fun fetchKnowledge(label: String, name: String, version: String) {
+        if (knowledgeMap.containsKey(label)) return
 
         viewModelScope.launch {
             try {
-                val response = repository.getKnowledge(model, version, label)
+                val response = repository.getKnowledge(name, version, label)
                 displayNameMap = displayNameMap + (label to response.displayName)
+                knowledgeMap = knowledgeMap + (label to response)
             } catch (e: Exception) {
                 // Silently fail, AR will use the raw label
             }
         }
     }
 
+    fun selectLabel(label: String?) {
+        selectedLabel = label
+        if (label == null) {
+            selectedObjectScreenPosition = null
+        }
+    }
+
+    fun updateSelectedObjectPosition(position: Offset?) {
+        selectedObjectScreenPosition = position
+    }
+
     fun clearDetectedLabels() {
         detectedLabels = emptySet()
         displayNameMap = emptyMap()
+        knowledgeMap = emptyMap()
+        selectedLabel = null
+        selectedObjectScreenPosition = null
     }
 
     fun setScanningActive(active: Boolean) {

@@ -107,6 +107,9 @@ class MainActivity : AppCompatActivity() {
       },
       onSelectedObjectPositionChanged = { position ->
           viewModel.updateSelectedObjectPosition(position)
+      },
+      onTrackingStateChanged = { stable ->
+          viewModel.updateTrackingStability(stable)
       }
     )
     

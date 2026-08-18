@@ -20,13 +20,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -35,7 +37,11 @@ import hu.bme.aut.arobjectdetection.java.ml.AppRenderer
 import hu.bme.aut.arobjectdetection.java.ml.ARCoreSessionLifecycleHelper
 import hu.bme.aut.arobjectdetection.java.ml.MainViewModel
 import hu.bme.aut.arobjectdetection.ml.R
-import kotlin.math.roundToInt
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontWeight
 
 @Composable
 fun ARScreen(
@@ -66,7 +72,8 @@ fun ARScreen(
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(16.dp),
-            onClick = { onInfoClick(null) }
+            onClick = { onInfoClick(null) },
+            enabled = viewModel.trackingStable
         )
 
         // Floating Info Card
@@ -74,7 +81,7 @@ fun ARScreen(
         val screenPos = viewModel.selectedObjectScreenPosition
         val knowledge = selectedLabel?.let { viewModel.knowledgeMap[it] }
 
-        if (selectedLabel != null && screenPos != null && knowledge != null) {
+        if (viewModel.trackingStable && selectedLabel != null && screenPos != null && knowledge != null) {
             val offsetX = with(density) { screenPos.x.toDp() }
             val offsetY = with(density) { screenPos.y.toDp() }
 
@@ -134,8 +141,18 @@ fun ARScreen(
             isScanning = viewModel.isScanning,
             canReset = viewModel.canReset,
             onScanClick = { viewModel.triggerScan() },
-            onResetClick = { viewModel.triggerReset() }
+            onResetClick = { viewModel.triggerReset() },
+            enabled = viewModel.trackingStable
         )
+
+        // Move Phone Instruction Overlay
+        AnimatedVisibility(
+            visible = !viewModel.trackingStable,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            MovePhoneInstructionOverlay()
+        }
 
         MessageSnackbar(
             modifier = Modifier
@@ -209,19 +226,21 @@ fun LifecycleManager(
 @Composable
 fun InfoButton(
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.size(48.dp),
-        color = Color.Black.copy(alpha = 0.5f),
+        color = Color.Black.copy(alpha = if (enabled) 0.5f else 0.2f),
         shape = RoundedCornerShape(12.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Default.Info,
                 contentDescription = "Information",
-                tint = Color.White
+                tint = if (enabled) Color.White else Color.Gray
             )
         }
     }
@@ -232,6 +251,7 @@ fun BottomControls(
     modifier: Modifier = Modifier,
     isScanning: Boolean,
     canReset: Boolean,
+    enabled: Boolean = true,
     onScanClick: () -> Unit,
     onResetClick: () -> Unit
 ) {
@@ -251,13 +271,15 @@ fun BottomControls(
                 onClick = onResetClick,
                 icon = Icons.Default.Clear,
                 text = stringResource(R.string.clear),
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                enabled = enabled
             )
         }
 
         ScanButton(
             isScanning = isScanning,
-            onClick = onScanClick
+            onClick = onScanClick,
+            enabled = enabled && !isScanning
         )
     }
 }
@@ -267,14 +289,19 @@ fun ActionButton(
     onClick: () -> Unit,
     icon: ImageVector,
     text: String,
+    enabled: Boolean = true,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer
 ) {
     FilledTonalButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = Modifier.height(56.dp),
         shape = RoundedCornerShape(16.dp),
         contentPadding = PaddingValues(horizontal = 24.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(containerColor = containerColor)
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = containerColor,
+            disabledContainerColor = containerColor.copy(alpha = 0.3f)
+        )
     ) {
         Icon(icon, contentDescription = null)
         Spacer(Modifier.width(8.dp))
@@ -285,11 +312,12 @@ fun ActionButton(
 @Composable
 fun ScanButton(
     isScanning: Boolean,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Button(
         onClick = onClick,
-        enabled = !isScanning,
+        enabled = enabled,
         modifier = Modifier
             .height(56.dp)
             .animateContentSize(),
@@ -327,21 +355,133 @@ fun ScanButton(
 }
 
 @Composable
+fun MovePhoneInstructionOverlay() {
+    val infiniteTransition = rememberInfiniteTransition(label = "phone_movement")
+    val translationX by infiniteTransition.animateFloat(
+        initialValue = -40f,
+        targetValue = 40f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1500, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "translationX"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.4f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Hand-drawn phone silhouette using Box
+            Box(
+                modifier = Modifier
+                    .size(width = 60.dp, height = 110.dp)
+                    .graphicsLayer {
+                        this.translationX = translationX.dp.toPx()
+                        this.rotationZ = translationX / 4f
+                    }
+                    .border(3.dp, Color.White, RoundedCornerShape(8.dp))
+                    .padding(4.dp)
+            ) {
+                // Screen area
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(4.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                )
+                // Home button / Speaker areas
+                Box(
+                    modifier = Modifier
+                        .size(15.dp, 2.dp)
+                        .background(Color.White, CircleShape)
+                        .align(Alignment.TopCenter)
+                        .offset(y = (-2).dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .border(2.dp, Color.White, CircleShape)
+                        .align(Alignment.BottomCenter)
+                        .offset(y = 2.dp)
+                )
+            }
+
+            Spacer(Modifier.height(32.dp))
+
+            Text(
+                text = "Move your phone around\nto scan the area",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.Medium
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+        }
+    }
+}
+
+@Composable
 fun MessageSnackbar(
     modifier: Modifier = Modifier,
     message: String?,
     onDismiss: () -> Unit
 ) {
-    message?.let {
-        Snackbar(
-            modifier = modifier.padding(horizontal = 16.dp),
-            action = {
-                TextButton(onClick = onDismiss) {
-                    Text("Dismiss")
+    AnimatedVisibility(
+        visible = message != null,
+        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        modifier = modifier
+    ) {
+        message?.let {
+            Surface(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Black.copy(alpha = 0.8f),
+                tonalElevation = 4.dp,
+                shadowElevation = 8.dp
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp, 8.dp, 8.dp, 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = it,
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    TextButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+                    ) {
+                        Text("Dismiss", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
-        ) {
-            Text(text = it)
         }
     }
 }

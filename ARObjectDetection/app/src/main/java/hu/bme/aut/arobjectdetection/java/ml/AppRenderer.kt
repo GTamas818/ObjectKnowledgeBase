@@ -93,6 +93,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   private var displayNameProvider: ((String) -> String)? = null
   private var onObjectSelected: ((String?) -> Unit)? = null
   private var onSelectedObjectPositionChanged: ((Offset?) -> Unit)? = null
+  private var onTrackingStateChanged: ((Boolean) -> Unit)? = null
 
   var selectedLabel: String? = null
 
@@ -107,7 +108,8 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     onObjectDetected: (String) -> Unit,
     displayNameProvider: (String) -> String,
     onObjectSelected: (String?) -> Unit,
-    onSelectedObjectPositionChanged: (Offset?) -> Unit
+    onSelectedObjectPositionChanged: (Offset?) -> Unit,
+    onTrackingStateChanged: (Boolean) -> Unit
   ) {
     this.onScanningStateChanged = onScanningStateChanged
     this.onResetEnabledChanged = onResetEnabledChanged
@@ -116,6 +118,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     this.displayNameProvider = displayNameProvider
     this.onObjectSelected = onObjectSelected
     this.onSelectedObjectPositionChanged = onSelectedObjectPositionChanged
+    this.onTrackingStateChanged = onTrackingStateChanged
   }
 
   fun handleTap(x: Float, y: Float) {
@@ -178,6 +181,12 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     backgroundRenderer.drawBackground(render)
 
     val camera = frame.camera
+    
+    // Notify about tracking stability
+    val isTracking = camera.trackingState == TrackingState.TRACKING
+    val hasPoints = frame.acquirePointCloud().use { it.points.remaining() > 10 }
+    onTrackingStateChanged?.invoke(isTracking && hasPoints)
+
     camera.getViewMatrix(viewMatrix, 0)
     camera.getProjectionMatrix(projectionMatrix, 0, 0.01f, 100.0f)
     Matrix.multiplyMM(viewProjectionMatrix, 0, projectionMatrix, 0, viewMatrix, 0)

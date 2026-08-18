@@ -41,6 +41,9 @@ class MainViewModel(
     var selectedObjectScreenPosition by mutableStateOf<Offset?>(null)
         private set
 
+    var trackingStable by mutableStateOf(false)
+        private set
+
     private var onScanTriggered: (() -> Unit)? = null
     private var onResetTriggered: (() -> Unit)? = null
 
@@ -106,6 +109,10 @@ class MainViewModel(
 
     fun setResetEnabled(enabled: Boolean) {
         canReset = enabled
+    }
+
+    fun updateTrackingStability(stable: Boolean) {
+        trackingStable = stable
     }
 
     fun showSnackbar(message: String) {

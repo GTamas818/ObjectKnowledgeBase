@@ -83,6 +83,7 @@ class LabelRender {
   lateinit var shader: Shader
 
   fun onSurfaceCreated(render: SampleRender) {
+    cache.clear()
     shader = Shader.createFromAssets(render, "shaders/label.vert", "shaders/label.frag", null)
       .setBlend(
         Shader.BlendFactor.ONE, // ALPHA (src)

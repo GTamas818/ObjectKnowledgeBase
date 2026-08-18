@@ -39,6 +39,13 @@ class TextTextureCache {
   private val cacheMap = mutableMapOf<String, Texture>()
 
   /**
+   * Clears the texture cache. Call this when the GL context is recreated.
+   */
+  fun clear() {
+    cacheMap.clear()
+  }
+
+  /**
    * Get a texture for a given string. If that string hasn't been used yet, create a texture for it
    * and cache the result.
    */

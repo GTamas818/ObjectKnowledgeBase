@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -110,7 +111,8 @@ fun ARScreen(
                         Text(
                             text = knowledge.description,
                             style = MaterialTheme.typography.bodySmall,
-                            maxLines = 3
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                     Spacer(Modifier.height(8.dp))
@@ -198,6 +200,7 @@ fun LifecycleManager(
         lifecycleOwner.lifecycle.addObserver(observer)
 
         onDispose {
+            renderer.onResetTriggered()
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }

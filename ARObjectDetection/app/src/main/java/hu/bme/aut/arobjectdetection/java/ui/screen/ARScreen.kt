@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.layout.layout
 import hu.bme.aut.arobjectdetection.java.common.samplerender.SampleRender
 import hu.bme.aut.arobjectdetection.java.ml.AppRenderer
 import hu.bme.aut.arobjectdetection.java.ml.ARCoreSessionLifecycleHelper
@@ -85,53 +86,15 @@ fun ARScreen(
             val offsetX = with(density) { screenPos.x.toDp() }
             val offsetY = with(density) { screenPos.y.toDp() }
 
-            Card(
-                modifier = Modifier
-                    .offset(x = offsetX, y = offsetY)
-                    .widthIn(max = 200.dp)
-                    .padding(8.dp)
-                    .clickable { /* prevent click through */ },
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-            ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = knowledge.displayName,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        IconButton(
-                            onClick = { viewModel.selectLabel(null); renderer.selectedLabel = null },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(Icons.Default.Clear, contentDescription = "Close", modifier = Modifier.size(16.dp))
-                        }
-                    }
-                    if (!knowledge.description.isNullOrBlank()) {
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = knowledge.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { onInfoClick(selectedLabel) },
-                        modifier = Modifier.fillMaxWidth(),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text("Details", style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
+            FloatingInfoCard(
+                modifier = Modifier.offset(x = offsetX, y = offsetY),
+                knowledge = knowledge,
+                onClose = {
+                    viewModel.selectLabel(null)
+                    renderer.selectedLabel = null
+                },
+                onDetailsClick = { onInfoClick(selectedLabel) }
+            )
         }
 
         BottomControls(
@@ -239,9 +202,78 @@ fun InfoButton(
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 Icons.Default.Info,
-                contentDescription = "Information",
+                contentDescription = stringResource(R.string.information),
                 tint = if (enabled) Color.White else Color.Gray
             )
+        }
+    }
+}
+
+@Composable
+fun FloatingInfoCard(
+    modifier: Modifier = Modifier,
+    knowledge: hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse,
+    onClose: () -> Unit,
+    onDetailsClick: () -> Unit
+) {
+    // Align the top-center of the card with the provided position
+    Box(
+        modifier = modifier.layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            layout(placeable.width, placeable.height) {
+                placeable.placeRelative(-placeable.width / 2, 0)
+            }
+        }
+    ) {
+        Card(
+            modifier = Modifier
+                .widthIn(max = 200.dp)
+                .padding(8.dp)
+                .clickable { /* prevent click through */ },
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = knowledge.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    IconButton(
+                        onClick = onClose,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Clear,
+                            contentDescription = stringResource(R.string.close),
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+                if (!knowledge.description.isNullOrBlank()) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = knowledge.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = onDetailsClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(stringResource(R.string.details), style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
 }
@@ -415,7 +447,7 @@ fun MovePhoneInstructionOverlay() {
             Spacer(Modifier.height(32.dp))
 
             Text(
-                text = "Move your phone around\nto scan the area",
+                text = stringResource(R.string.move_phone_instruction),
                 color = Color.White,
                 style = MaterialTheme.typography.headlineSmall.copy(
                     lineHeight = 28.sp,
@@ -478,7 +510,7 @@ fun MessageSnackbar(
                         onClick = onDismiss,
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("Dismiss", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.dismiss), fontWeight = FontWeight.Bold)
                     }
                 }
             }

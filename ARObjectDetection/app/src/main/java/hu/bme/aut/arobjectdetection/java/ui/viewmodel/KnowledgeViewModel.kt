@@ -9,8 +9,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.bme.aut.arobjectdetection.java.data.repository.KnowledgeRepository
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentStorage
-import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
 import hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState
+import hu.bme.aut.arobjectdetection.java.ui.state.LabeledKnowledge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,9 +47,11 @@ class KnowledgeViewModel(
             try {
 
                 val responseList = if (label.isBlank()) {
-                    repository.getAllKnowledge(name, version).knowledgeObjects
+                    repository.getAllKnowledge(name, version).knowledgeObjects.map { 
+                        LabeledKnowledge(it.displayName, it) // Fallback label to display name for bulk search
+                    }
                 } else {
-                    listOf(repository.getKnowledge(name, version, label))
+                    listOf(LabeledKnowledge(label, repository.getKnowledge(name, version, label)))
                 }
 
                 _uiState.update {
@@ -95,11 +97,11 @@ class KnowledgeViewModel(
             }
 
             try {
-                val results = mutableListOf<MobileKnowledgeResponse>()
+                val results = mutableListOf<LabeledKnowledge>()
                 labels.forEach { label ->
                     try {
                         val response = repository.getKnowledge(name, version, label)
-                        results.add(response)
+                        results.add(LabeledKnowledge(label, response))
                     } catch (e: Exception) {
                         // Skip if 404 or other error for a specific label
                         Log.w("KnowledgeViewModel", "Failed to fetch for label: $label", e)

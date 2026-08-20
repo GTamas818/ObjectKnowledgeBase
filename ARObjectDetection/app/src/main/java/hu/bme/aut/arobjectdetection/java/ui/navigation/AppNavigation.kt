@@ -66,6 +66,7 @@ fun AppNavigation(
                         modelVersion = key.modelVersion,
                         detectedLabels = key.detectedLabels,
                         highlightedLabel = key.highlightedLabel,
+                        thumbnailProvider = { label -> viewModel.thumbnailMap[label] },
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

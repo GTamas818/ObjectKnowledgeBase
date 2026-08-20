@@ -14,11 +14,16 @@ data class KnowledgeUiState(
 
     val isDownloading: Boolean = false,
 
-    val knowledgeList: List<MobileKnowledgeResponse> = emptyList(),
+    val knowledgeList: List<LabeledKnowledge> = emptyList(),
 
-    val labelKnowledgeList: List<MobileKnowledgeResponse> = emptyList(),
+    val labelKnowledgeList: List<LabeledKnowledge> = emptyList(),
 
     val downloadedFiles: Map<Long, File> = emptyMap(),
 
     val error: String? = null
+)
+
+data class LabeledKnowledge(
+    val label: String,
+    val data: MobileKnowledgeResponse
 )

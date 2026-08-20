@@ -109,7 +109,7 @@ class ARCoreSessionLifecycleHelper(
     grantResults: IntArray
   ) {
     if (!CameraPermissionHelper.hasCameraPermission(activity)) {
-      Toast.makeText(activity, "Camera permission is needed to run this application", Toast.LENGTH_LONG)
+      Toast.makeText(activity, activity.getString(hu.bme.aut.arobjectdetection.ml.R.string.camera_permission_needed), Toast.LENGTH_LONG)
         .show()
       if (!CameraPermissionHelper.shouldShowRequestPermissionRationale(activity)) {
         // Permission denied with checking "Do not ask again".

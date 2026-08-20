@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
  Copyright 2026 Tamas Gal
 
@@ -16,8 +17,43 @@
  Portions Copyright 2021 Google LLC
 -->
 <resources>
-  <string name="app_name">AR_Object_Detection</string>
-  <string name="scan_busy">Scanning…</string>
-  <string name="scan_available">Scan</string>
-  <string name="clear">Clear</string>
+    <string name="app_name">AR Object Detection</string>
+    <string name="scan_busy">Scanning…</string>
+    <string name="scan_available">Scan</string>
+    <string name="clear">Clear</string>
+
+    <!-- AR Screen -->
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="details">Details</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="move_phone_instruction">Move your phone around\nto scan the area.</string>
+    <string name="information">Information</string>
+
+
+    <!-- Info Screen -->
+    <string name="object_info_title">Object Info</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_detected">Detected</string>
+    <string name="model_label">Model</string>
+    <string name="version_label">Version</string>
+    <string name="label_optional">Label (optional)</string>
+    <string name="query_button">Query</string>
+    <string name="no_data_message">No data to be displayed.</string>
+    <string name="no_description">No description</string>
+    <string name="documents_section">Documents</string>
+    <string name="download">Download</string>
+    <string name="open">Open</string>
+
+    <!-- System & Errors -->
+    <string name="camera_not_available">Camera is not available. Try restarting the app.</string>
+    <string name="install_arcore">Please install ARCore</string>
+    <string name="update_arcore">Please update ARCore</string>
+    <string name="update_app">Please update the app</string>
+    <string name="ar_not_supported">AR is not supported on this device.</string>
+    <string name="failed_to_create_session">Failed to create AR session: %s</string>
+    <string name="camera_permission_needed">Camera permission is required to use this app.</string>
+    <string name="detection_no_results">Detection model returned no results.</string>
+    <string name="classification_no_results">Classification model returned no results.</string>
+    <string name="anchoring_failed">Objects classified, but could not be attached to the environment.</string>
 </resources>

@@ -20,7 +20,6 @@ package hu.bme.aut.arobjectdetection.java.ml
 
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -31,13 +30,13 @@ import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import hu.bme.aut.arobjectdetection.java.common.helpers.FullScreenHelper
 import hu.bme.aut.arobjectdetection.java.ui.navigation.AppNavigation
+import hu.bme.aut.arobjectdetection.ml.R
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.UnavailableApkTooOldException
 import com.google.ar.core.exceptions.UnavailableArcoreNotInstalledException
 import com.google.ar.core.exceptions.UnavailableDeviceNotCompatibleException
 import com.google.ar.core.exceptions.UnavailableSdkTooOldException
 import com.google.ar.core.exceptions.UnavailableUserDeclinedInstallationException
-
 
 class MainActivity : AppCompatActivity() {
   val TAG = "MainActivity"
@@ -53,12 +52,12 @@ class MainActivity : AppCompatActivity() {
     arCoreSessionHelper.exceptionCallback = { exception ->
       val message = when (exception) {
         is UnavailableArcoreNotInstalledException,
-        is UnavailableUserDeclinedInstallationException -> "Please install ARCore"
-        is UnavailableApkTooOldException -> "Please update ARCore"
-        is UnavailableSdkTooOldException -> "Please update this app"
-        is UnavailableDeviceNotCompatibleException -> "This device does not support AR"
-        is CameraNotAvailableException -> "Camera not available. Try restarting the app."
-        else -> "Failed to create AR session: $exception"
+        is UnavailableUserDeclinedInstallationException -> getString(R.string.install_arcore)
+        is UnavailableApkTooOldException -> getString(R.string.update_arcore)
+        is UnavailableSdkTooOldException -> getString(R.string.update_app)
+        is UnavailableDeviceNotCompatibleException -> getString(R.string.ar_not_supported)
+        is CameraNotAvailableException -> getString(R.string.camera_not_available)
+        else -> getString(R.string.failed_to_create_session, exception.toString())
       }
       Log.e(TAG, message, exception)
       viewModel.showSnackbar(message)
@@ -90,8 +89,9 @@ class MainActivity : AppCompatActivity() {
       onScanningStateChanged = { viewModel.setScanningActive(it) },
       onResetEnabledChanged = { viewModel.setResetEnabled(it) },
       onSnackbarRequested = { viewModel.showSnackbar(it) },
-      onObjectDetected = { label ->
+      onObjectDetected = { label, thumbnail ->
           viewModel.addDetectedLabel(label)
+          thumbnail?.let { viewModel.addThumbnail(label, it) }
           viewModel.fetchKnowledge(
               label = label,
               name = renderer.currentAnalyzer.modelName,

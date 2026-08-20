@@ -3,6 +3,7 @@
  */
 package hu.bme.aut.arobjectdetection.java.ml
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,6 +34,9 @@ class MainViewModel(
         private set
 
     var knowledgeMap by mutableStateOf(mapOf<String, MobileKnowledgeResponse>())
+        private set
+
+    var thumbnailMap by mutableStateOf(mapOf<String, Bitmap>())
         private set
 
     var selectedLabel by mutableStateOf<String?>(null)
@@ -70,6 +74,10 @@ class MainViewModel(
         detectedLabels = detectedLabels + label
     }
 
+    fun addThumbnail(label: String, bitmap: Bitmap) {
+        thumbnailMap = thumbnailMap + (label to bitmap)
+    }
+
     fun fetchKnowledge(label: String, name: String, version: String) {
         if (knowledgeMap.containsKey(label)) return
 
@@ -99,6 +107,7 @@ class MainViewModel(
         detectedLabels = emptySet()
         displayNameMap = emptyMap()
         knowledgeMap = emptyMap()
+        thumbnailMap = emptyMap()
         selectedLabel = null
         selectedObjectScreenPosition = null
     }

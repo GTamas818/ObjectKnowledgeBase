@@ -3,24 +3,27 @@
  */
 package hu.bme.aut.arobjectdetection.java.ui.screen
 
+import android.graphics.Bitmap
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileDocumentResponse
@@ -28,6 +31,8 @@ import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentOpener
 import hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.KnowledgeViewModel
+import hu.bme.aut.arobjectdetection.ml.R
+import kotlinx.coroutines.launch
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +43,7 @@ fun InfoScreen(
     detectedLabels: List<String>,
     highlightedLabel: String? = null,
     onBack: () -> Unit,
+    thumbnailProvider: (String) -> Bitmap?,
     viewModel: KnowledgeViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -48,6 +54,7 @@ fun InfoScreen(
     var label by remember { mutableStateOf(highlightedLabel ?: "") }
 
     val pagerState = rememberPagerState(pageCount = { 2 })
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         if (!highlightedLabel.isNullOrBlank()) {
@@ -62,28 +69,42 @@ fun InfoScreen(
         topBar = {
             TopAppBar(
                 title = { 
-                    Text(if (pagerState.currentPage == 0) "Knowledge Info" else "Detected Labels") 
+                    Text(stringResource(R.string.object_info_title))
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
-            // Page indicator or tabs could go here
+            // Page indicator or tabs
             TabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
-                    onClick = { /* Scroll to page 0 */ },
-                    text = { Text("Model Search") }
+                    onClick = { 
+                        scope.launch { 
+                            pagerState.animateScrollToPage(
+                                page = 0,
+                                animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing)
+                            ) 
+                        } 
+                    },
+                    text = { Text(stringResource(R.string.tab_search)) }
                 )
                 Tab(
                     selected = pagerState.currentPage == 1,
-                    onClick = { /* Scroll to page 1 */ },
-                    text = { Text("Detected Objects") }
+                    onClick = { 
+                        scope.launch { 
+                            pagerState.animateScrollToPage(
+                                page = 1,
+                                animationSpec = tween(durationMillis = 600, easing = FastOutSlowInEasing)
+                            ) 
+                        } 
+                    },
+                    text = { Text(stringResource(R.string.tab_detected)) }
                 )
             }
 
@@ -103,13 +124,15 @@ fun InfoScreen(
                         uiState = uiState,
                         onLoadClick = { viewModel.loadKnowledge(name, version, label) },
                         onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
-                        onOpen = { DocumentOpener.open(context, it) }
+                        onOpen = { DocumentOpener.open(context, it) },
+                        thumbnailProvider = if (highlightedLabel != null) thumbnailProvider else { _ -> null }
                     )
                 } else {
                     LabelsPage(
                         uiState = uiState,
                         onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
-                        onOpen = { DocumentOpener.open(context, it) }
+                        onOpen = { DocumentOpener.open(context, it) },
+                        thumbnailProvider = thumbnailProvider
                     )
                 }
             }
@@ -128,7 +151,8 @@ fun SearchPage(
     uiState: KnowledgeUiState,
     onLoadClick: () -> Unit,
     onDownload: (MobileDocumentResponse) -> Unit,
-    onOpen: (File) -> Unit
+    onOpen: (File) -> Unit,
+    thumbnailProvider: (String) -> Bitmap?
 ) {
     LazyColumn(
         modifier = Modifier
@@ -139,7 +163,7 @@ fun SearchPage(
             OutlinedTextField(
                 value = name,
                 onValueChange = onNameChange,
-                label = { Text("Model") },
+                label = { Text(stringResource(R.string.model_label)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -148,7 +172,7 @@ fun SearchPage(
             OutlinedTextField(
                 value = version,
                 onValueChange = onVersionChange,
-                label = { Text("Version") },
+                label = { Text(stringResource(R.string.version_label)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -157,7 +181,7 @@ fun SearchPage(
             OutlinedTextField(
                 value = label,
                 onValueChange = onLabelChange,
-                label = { Text("Label (optional)") },
+                label = { Text(stringResource(R.string.label_optional)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -168,7 +192,7 @@ fun SearchPage(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !uiState.isLoadingModel && !uiState.isDownloading
             ) {
-                Text("Query")
+                Text(stringResource(R.string.query_button))
             }
 
             Spacer(Modifier.height(24.dp))
@@ -189,13 +213,14 @@ fun SearchPage(
             }
         }
 
-        items(uiState.knowledgeList) { knowledge ->
+        items(uiState.knowledgeList) { item ->
             KnowledgeItem(
-                knowledge = knowledge,
+                knowledge = item.data,
                 downloadedFiles = uiState.downloadedFiles,
                 isDownloading = uiState.isDownloading,
                 onDownload = onDownload,
-                onOpen = onOpen
+                onOpen = onOpen,
+                thumbnail = thumbnailProvider(item.label)
             )
             Spacer(Modifier.height(16.dp))
         }
@@ -206,14 +231,15 @@ fun SearchPage(
 fun LabelsPage(
     uiState: KnowledgeUiState,
     onDownload: (MobileDocumentResponse) -> Unit,
-    onOpen: (File) -> Unit
+    onOpen: (File) -> Unit,
+    thumbnailProvider: (String) -> Bitmap?
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         if (uiState.isLoadingLabels) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
         } else if (uiState.labelKnowledgeList.isEmpty()) {
             Text(
-                text = "There is no data to be displayed.",
+                text = stringResource(R.string.no_data_message),
                 modifier = Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.bodyLarge
             )
@@ -223,13 +249,14 @@ fun LabelsPage(
                     .fillMaxSize()
                     .padding(16.dp)
             ) {
-                items(uiState.labelKnowledgeList) { knowledge ->
+                items(uiState.labelKnowledgeList) { item ->
                     KnowledgeItem(
-                        knowledge = knowledge,
+                        knowledge = item.data,
                         downloadedFiles = uiState.downloadedFiles,
                         isDownloading = uiState.isDownloading,
                         onDownload = onDownload,
-                        onOpen = onOpen
+                        onOpen = onOpen,
+                        thumbnail = thumbnailProvider(item.label)
                     )
                     Spacer(Modifier.height(16.dp))
                 }
@@ -244,7 +271,8 @@ fun KnowledgeItem(
     downloadedFiles: Map<Long, File>,
     isDownloading: Boolean,
     onDownload: (MobileDocumentResponse) -> Unit,
-    onOpen: (File) -> Unit
+    onOpen: (File) -> Unit,
+    thumbnail: Bitmap? = null
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -253,19 +281,37 @@ fun KnowledgeItem(
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = knowledge.displayName,
-                style = MaterialTheme.typography.headlineSmall
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (thumbnail != null) {
+                    Image(
+                        bitmap = thumbnail.asImageBitmap(),
+                        contentDescription = "Detected object",
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(Modifier.width(16.dp))
+                }
+                
+                Text(
+                    text = knowledge.displayName,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
             Spacer(Modifier.height(8.dp))
 
-            Text(knowledge.description ?: "No description")
+            Text(knowledge.description ?: stringResource(R.string.no_description))
 
             Spacer(Modifier.height(16.dp))
 
             Text(
-                "Documents",
+                stringResource(R.string.documents_section),
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -314,13 +360,13 @@ fun DocumentCard(
                     onClick = onDownload,
                     enabled = !isDownloading
                 ) {
-                    Text("Download")
+                    Text(stringResource(R.string.download))
                 }
             } else {
                 Button(
                     onClick = { onOpen(downloadedFile) }
                 ) {
-                    Text("Open")
+                    Text(stringResource(R.string.open))
                 }
             }
         }

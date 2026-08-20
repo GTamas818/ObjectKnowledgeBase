@@ -19,6 +19,8 @@
 package hu.bme.aut.arobjectdetection.java.ml.classification
 
 import android.app.Activity
+import android.graphics.Bitmap.createBitmap
+import android.graphics.Bitmap.createScaledBitmap
 import android.media.Image
 import com.google.mlkit.common.model.LocalModel
 import hu.bme.aut.arobjectdetection.java.ml.classification.utils.ImageUtils
@@ -63,7 +65,25 @@ class MLKitObjectDetector(context: Activity) : ObjectDetector(context) {
       val bestLabel = obj.labels.maxByOrNull { label -> label.confidence } ?: return@mapNotNull null
       val coords = obj.boundingBox.exactCenterX().toInt() to obj.boundingBox.exactCenterY().toInt()
       val rotatedCoordinates = coords.rotateCoordinates(rotatedImage.width, rotatedImage.height, imageRotation)
-      DetectedObjectResult(bestLabel.confidence, bestLabel.text, rotatedCoordinates)
+      
+      // Generate thumbnail
+      val box = obj.boundingBox
+      val left = box.left.coerceAtLeast(0).toInt()
+      val top = box.top.coerceAtLeast(0).toInt()
+      val width = box.width().toInt().coerceAtMost(rotatedImage.width - left)
+      val height = box.height().toInt().coerceAtMost(rotatedImage.height - top)
+      
+      val thumbnail = if (width > 0 && height > 0) {
+          val crop = createBitmap(rotatedImage, left, top, width, height)
+          val scale = 256f / maxOf(width, height).coerceAtLeast(1)
+          if (scale < 1f) {
+              createScaledBitmap(crop, (width * scale).toInt(), (height * scale).toInt(), true)
+          } else {
+              crop
+          }
+      } else null
+
+      DetectedObjectResult(bestLabel.confidence, bestLabel.text, rotatedCoordinates, thumbnail)
     }
   }
 

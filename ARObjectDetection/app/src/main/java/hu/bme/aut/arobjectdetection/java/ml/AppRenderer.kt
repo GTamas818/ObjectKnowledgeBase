@@ -17,6 +17,7 @@
  */
 package hu.bme.aut.arobjectdetection.java.ml
 
+import android.graphics.Bitmap
 import android.opengl.Matrix
 import android.util.Log
 import androidx.compose.ui.geometry.Offset
@@ -36,6 +37,7 @@ import hu.bme.aut.arobjectdetection.java.ml.classification.ObjectDetector
 import hu.bme.aut.arobjectdetection.java.ml.render.LabelRender
 import hu.bme.aut.arobjectdetection.java.ml.render.ObjectRenderer
 import hu.bme.aut.arobjectdetection.java.ml.render.PointCloudRender
+import hu.bme.aut.arobjectdetection.ml.R
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.NotYetAvailableException
 import com.google.ar.core.exceptions.SessionPausedException
@@ -89,7 +91,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   private var onScanningStateChanged: ((Boolean) -> Unit)? = null
   private var onResetEnabledChanged: ((Boolean) -> Unit)? = null
   private var onSnackbarRequested: ((String) -> Unit)? = null
-  private var onObjectDetected: ((String) -> Unit)? = null
+  private var onObjectDetected: ((String, Bitmap?) -> Unit)? = null
   private var displayNameProvider: ((String) -> String)? = null
   private var onObjectSelected: ((String?) -> Unit)? = null
   private var onSelectedObjectPositionChanged: ((Offset?) -> Unit)? = null
@@ -105,7 +107,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     onScanningStateChanged: (Boolean) -> Unit,
     onResetEnabledChanged: (Boolean) -> Unit,
     onSnackbarRequested: (String) -> Unit,
-    onObjectDetected: (String) -> Unit,
+    onObjectDetected: (String, Bitmap?) -> Unit,
     displayNameProvider: (String) -> String,
     onObjectSelected: (String?) -> Unit,
     onSelectedObjectPositionChanged: (Offset?) -> Unit,
@@ -173,7 +175,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
       return
     } catch (e: CameraNotAvailableException) {
       Log.e(TAG, "Camera not available during onDrawFrame", e)
-      onSnackbarRequested?.invoke("Camera not available. Try restarting the app.")
+      onSnackbarRequested?.invoke(activity.getString(R.string.camera_not_available))
       return
     }
 
@@ -219,7 +221,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
       val anchors = objects.mapNotNull { obj ->
         val (atX, atY) = obj.centerCoordinate
         val anchor = createAnchor(atX.toFloat(), atY.toFloat(), frame) ?: return@mapNotNull null
-        onObjectDetected?.invoke(obj.label)
+        onObjectDetected?.invoke(obj.label, obj.thumbnail)
         ARLabeledAnchor(anchor, obj.label)
       }
       arLabeledAnchors.addAll(anchors)
@@ -229,11 +231,11 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
         onScanningStateChanged?.invoke(false)
         when {
           objects.isEmpty() && currentAnalyzer == mlKitAnalyzer && !mlKitAnalyzer.hasCustomModel() ->
-            onSnackbarRequested?.invoke("Default ML Kit model returned no results.")
+            onSnackbarRequested?.invoke(activity.getString(R.string.detection_no_results))
           objects.isEmpty() ->
-            onSnackbarRequested?.invoke("Classification model returned no results.")
+            onSnackbarRequested?.invoke(activity.getString(R.string.classification_no_results))
           anchors.size != objects.size ->
-            onSnackbarRequested?.invoke("Objects classified, but could not be attached to an anchor.")
+            onSnackbarRequested?.invoke(activity.getString(R.string.anchoring_failed))
         }
       }
     }

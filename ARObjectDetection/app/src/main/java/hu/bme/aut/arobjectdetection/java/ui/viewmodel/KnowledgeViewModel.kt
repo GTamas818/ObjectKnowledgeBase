@@ -8,9 +8,11 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.bme.aut.arobjectdetection.java.data.repository.KnowledgeRepository
+import hu.bme.aut.arobjectdetection.java.data.repository.RepositoryResult
 import hu.bme.aut.arobjectdetection.java.data.storage.DocumentStorage
 import hu.bme.aut.arobjectdetection.java.ui.state.KnowledgeUiState
-import hu.bme.aut.arobjectdetection.java.ui.state.LabeledKnowledge
+import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
+import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeListResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,22 +48,23 @@ class KnowledgeViewModel(
 
             try {
 
-                val responseList = if (label.isBlank()) {
-                    repository.getAllKnowledge(name, version).knowledgeObjects.map { 
-                        LabeledKnowledge(it.displayName, it) // Fallback label to display name for bulk search
-                    }
+                val (items, serverAvailable) = if (label.isBlank()) {
+                    val result = repository.getAllKnowledge(name, version)
+                    result.data.knowledgeObjects to result.isServerAvailable
                 } else {
-                    listOf(LabeledKnowledge(label, repository.getKnowledge(name, version, label)))
+                    val result = repository.getKnowledge(name, version, label)
+                    listOf(result.data) to result.isServerAvailable
                 }
 
                 _uiState.update {
                     it.copy(
                         isLoadingModel = false,
-                        knowledgeList = responseList
+                        knowledgeList = items,
+                        isServerAvailable = serverAvailable
                     )
                 }
 
-                Log.d("KnowledgeViewModel", "Loaded ${responseList.size} objects")
+                Log.d("KnowledgeViewModel", "Loaded ${items.size} objects")
 
             } catch (e: Exception) {
 
@@ -97,11 +100,13 @@ class KnowledgeViewModel(
             }
 
             try {
-                val results = mutableListOf<LabeledKnowledge>()
+                val results = mutableListOf<MobileKnowledgeResponse>()
+                var serverAvailable = true
                 labels.forEach { label ->
                     try {
-                        val response = repository.getKnowledge(name, version, label)
-                        results.add(LabeledKnowledge(label, response))
+                        val result = repository.getKnowledge(name, version, label)
+                        results.add(result.data)
+                        if (!result.isServerAvailable) serverAvailable = false
                     } catch (e: Exception) {
                         // Skip if 404 or other error for a specific label
                         Log.w("KnowledgeViewModel", "Failed to fetch for label: $label", e)
@@ -111,7 +116,8 @@ class KnowledgeViewModel(
                 _uiState.update {
                     it.copy(
                         isLoadingLabels = false,
-                        labelKnowledgeList = results
+                        labelKnowledgeList = results,
+                        isServerAvailable = serverAvailable
                     )
                 }
             } catch (e: Exception) {

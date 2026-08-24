@@ -43,6 +43,7 @@
     <string name="documents_section">Dokumentumok</string>
     <string name="download">Letöltés</string>
     <string name="open">Megnyitás</string>
+    <string name="server_unreachable_hint">A szerver nem elérhető, helyi adatok használatban.</string>
 
     <!-- System & Errors -->
     <string name="camera_not_available">A kamera nem elérhető. Próbálja meg újraindítani az alkalmazást.</string>

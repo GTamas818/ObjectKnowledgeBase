@@ -44,6 +44,7 @@
     <string name="documents_section">Documents</string>
     <string name="download">Download</string>
     <string name="open">Open</string>
+    <string name="server_unreachable_hint">Server unreachable, local data in use.</string>
 
     <!-- System & Errors -->
     <string name="camera_not_available">Camera is not available. Try restarting the app.</string>

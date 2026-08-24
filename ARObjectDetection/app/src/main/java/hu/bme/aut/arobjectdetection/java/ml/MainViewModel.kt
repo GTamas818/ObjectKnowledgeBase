@@ -83,7 +83,8 @@ class MainViewModel(
 
         viewModelScope.launch {
             try {
-                val response = repository.getKnowledge(name, version, label)
+                val result = repository.getKnowledge(name, version, label)
+                val response = result.data
                 displayNameMap = displayNameMap + (label to response.displayName)
                 knowledgeMap = knowledgeMap + (label to response)
             } catch (e: Exception) {

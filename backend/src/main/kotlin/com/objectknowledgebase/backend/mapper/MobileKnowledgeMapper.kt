@@ -15,6 +15,7 @@ class MobileKnowledgeMapper(
         documents: List<Document>
     ): MobileKnowledgeResponse {
         return MobileKnowledgeResponse(
+            knowledgeObject.mlLabel,
             knowledgeObject.displayName,
             knowledgeObject.description,
             documents.map { mobileDocumentMapper.toResponse(it) }

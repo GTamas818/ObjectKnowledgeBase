@@ -4,8 +4,13 @@
 package hu.bme.aut.arobjectdetection.java.ui.screen
 
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileDocumentResponse
@@ -62,6 +68,7 @@ fun InfoScreen(
         } else {
             viewModel.loadKnowledge(modelName, modelVersion, "")
         }
+
         viewModel.loadKnowledgeForLabels(modelName, modelVersion, detectedLabels)
     }
 
@@ -106,6 +113,26 @@ fun InfoScreen(
                     },
                     text = { Text(stringResource(R.string.tab_detected)) }
                 )
+            }
+
+            AnimatedVisibility(
+                visible = !uiState.isServerAvailable,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = stringResource(R.string.server_unreachable_hint),
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 16.dp),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontStyle = FontStyle.Italic
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             HorizontalPager(
@@ -208,14 +235,27 @@ fun SearchPage(
                 }
             }
 
-            uiState.error?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error)
+            if (!uiState.isLoadingModel && uiState.knowledgeList.isEmpty()) {
+                Box(modifier = Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.no_data_message),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                uiState.error?.let {
+                    // Only show error if list is empty to prevent cluttering a local fallback list
+                    if (uiState.knowledgeList.isEmpty()) {
+                        Text(text = it, color = MaterialTheme.colorScheme.error)
+                    }
+                }
             }
         }
 
         items(uiState.knowledgeList) { item ->
             KnowledgeItem(
-                knowledge = item.data,
+                knowledge = item,
                 downloadedFiles = uiState.downloadedFiles,
                 isDownloading = uiState.isDownloading,
                 onDownload = onDownload,
@@ -235,30 +275,40 @@ fun LabelsPage(
     thumbnailProvider: (String) -> Bitmap?
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        if (uiState.isLoadingLabels) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-        } else if (uiState.labelKnowledgeList.isEmpty()) {
-            Text(
-                text = stringResource(R.string.no_data_message),
-                modifier = Modifier.align(Alignment.Center),
-                style = MaterialTheme.typography.bodyLarge
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                items(uiState.labelKnowledgeList) { item ->
-                    KnowledgeItem(
-                        knowledge = item.data,
-                        downloadedFiles = uiState.downloadedFiles,
-                        isDownloading = uiState.isDownloading,
-                        onDownload = onDownload,
-                        onOpen = onOpen,
-                        thumbnail = thumbnailProvider(item.label)
+        Column {
+            if (uiState.isDownloading) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+            }
+
+            if (uiState.isLoadingLabels) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (uiState.labelKnowledgeList.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.no_data_message),
+                        style = MaterialTheme.typography.bodyLarge
                     )
-                    Spacer(Modifier.height(16.dp))
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                ) {
+                    items(uiState.labelKnowledgeList) { knowledge ->
+                        KnowledgeItem(
+                            knowledge = knowledge,
+                            downloadedFiles = uiState.downloadedFiles,
+                            isDownloading = uiState.isDownloading,
+                            onDownload = onDownload,
+                            onOpen = onOpen,
+                            thumbnail = thumbnailProvider(knowledge.label)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
             }
         }
@@ -348,7 +398,7 @@ fun DocumentCard(
                 .padding(12.dp)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = document.fileName,

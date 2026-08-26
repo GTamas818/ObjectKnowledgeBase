@@ -38,6 +38,7 @@
     <string name="version_label">Verzió</string>
     <string name="label_optional">Címke (opcionális)</string>
     <string name="query_button">Lekérdezés</string>
+    <string name="image_description">Detektált objektum"</string>
     <string name="no_data_message">Nincsenek megjeleníthető adatok.</string>
     <string name="no_description">Nincs leírás</string>
     <string name="documents_section">Dokumentumok</string>
@@ -56,4 +57,19 @@
     <string name="detection_no_results">A detekciós modell nem adott eredményt.</string>
     <string name="classification_no_results">A felismerő modell nem adott eredményt.</string>
     <string name="anchoring_failed">A tárgyakat felismertük, de nem sikerült őket a környezethez rögzíteni.</string>
+
+    <!-- AI Chat -->
+    <string name="ai_chat_title">AI Asszisztens: %s</string>
+    <string name="ai_chat_extracting">Dokumentumok elemzése…</string>
+    <string name="ai_chat_placeholder">Kérdezzen az objektumról…</string>
+    <string name="ai_chat_send">Küldés</string>
+    <string name="ai_chat_user_label">Ön</string>
+    <string name="ai_chat_model_label">AI Asszisztens</string>
+    <string name="ai_chat_welcome_message">Üdvözlöm! Én vagyok az AI asszisztense a következőhöz: %1$s. Miben segíthetek a dokumentáció alapján?</string>
+    <string name="ai_chat_context_object">Objektum: %s</string>
+    <string name="ai_chat_context_description">Leírás: %s</string>
+    <string name="ai_chat_context_no_description">Nincs leírás.</string>
+    <string name="ai_chat_context_doc_header">--- Dokumentum: %s ---</string>
+    <string name="ai_chat_error_no_response">Az AI nem válaszolt.</string>
+    <string name="ai_chat_error_communication">Hiba történt az AI-val való kommunikáció során: %s</string>
 </resources>

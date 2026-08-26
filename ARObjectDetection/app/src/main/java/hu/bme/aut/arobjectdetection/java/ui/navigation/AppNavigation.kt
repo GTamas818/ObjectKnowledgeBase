@@ -15,15 +15,22 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import hu.bme.aut.arobjectdetection.java.ml.AppRenderer
 import hu.bme.aut.arobjectdetection.java.ml.ARCoreSessionLifecycleHelper
 import hu.bme.aut.arobjectdetection.java.ml.MainViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
 import hu.bme.aut.arobjectdetection.java.ui.screen.ARScreen
+import hu.bme.aut.arobjectdetection.java.ui.screen.ChatScreen
 import hu.bme.aut.arobjectdetection.java.ui.screen.InfoScreen
+import hu.bme.aut.arobjectdetection.java.ui.viewmodel.ChatViewModel
+import hu.bme.aut.arobjectdetection.java.ui.viewmodel.ChatViewModelFactory
+import androidx.compose.ui.platform.LocalContext
+import java.util.UUID
 
 @Composable
 fun AppNavigation(
     renderer: AppRenderer,
     viewModel: MainViewModel,
     arCoreSessionHelper: ARCoreSessionLifecycleHelper,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val backStack = remember { mutableStateListOf<Screen>(Screen.AR) }
     
@@ -46,8 +53,8 @@ fun AppNavigation(
                     ARScreen(
                         renderer = renderer,
                         viewModel = viewModel,
-                        arCoreSessionHelper = arCoreSessionHelper,
-                        onInfoClick = { label ->
+                        arCoreSessionHelper = arCoreSessionHelper
+                    ) { label ->
                             backStack.add(
                                 Screen.Info(
                                     modelName = renderer.currentAnalyzer.modelName,
@@ -57,7 +64,6 @@ fun AppNavigation(
                                 )
                             )
                         }
-                    )
                 }
 
                 entry<Screen.Info> { key ->
@@ -67,6 +73,37 @@ fun AppNavigation(
                         detectedLabels = key.detectedLabels,
                         highlightedLabel = key.highlightedLabel,
                         thumbnailProvider = { label -> viewModel.thumbnailMap[label] },
+                        onBack = { backStack.removeLastOrNull() },
+                        onAiChatClick = { knowledge, files ->
+                            backStack.add(
+                                Screen.Chat(
+                                    label = knowledge.label,
+                                    displayName = knowledge.displayName,
+                                    description = knowledge.description,
+                                    documentPaths = files.map { it.absolutePath },
+                                    sessionId = UUID.randomUUID().toString()
+                                )
+                            )
+                        }
+                    )
+                }
+
+                entry<Screen.Chat> { key ->
+                    val context = LocalContext.current
+                    val aiService = remember { AiChatService(context) }
+                    val chatViewModel: ChatViewModel = viewModel(
+                        key = key.sessionId, // Use sessionId as the unique key
+                        factory = ChatViewModelFactory(
+                            aiChatService = aiService,
+                            displayName = key.displayName,
+                            description = key.description,
+                            documentPaths = key.documentPaths,
+                            context = context.applicationContext
+                        )
+                    )
+                    
+                    ChatScreen(
+                        viewModel = chatViewModel,
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

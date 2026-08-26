@@ -17,4 +17,13 @@ sealed interface Screen : NavKey {
         val detectedLabels: List<String>,
         val highlightedLabel: String? = null
     ) : Screen
+
+    @Serializable
+    data class Chat(
+        val label: String,
+        val displayName: String,
+        val description: String?,
+        val documentPaths: List<String>,
+        val sessionId: String
+    ) : Screen
 }

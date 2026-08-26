@@ -39,6 +39,7 @@
     <string name="version_label">Version</string>
     <string name="label_optional">Label (optional)</string>
     <string name="query_button">Query</string>
+    <string name="image_description">Detected object</string>
     <string name="no_data_message">No data to be displayed.</string>
     <string name="no_description">No description</string>
     <string name="documents_section">Documents</string>
@@ -57,4 +58,19 @@
     <string name="detection_no_results">Detection model returned no results.</string>
     <string name="classification_no_results">Classification model returned no results.</string>
     <string name="anchoring_failed">Objects classified, but could not be attached to the environment.</string>
+
+    <!-- AI Chat -->
+    <string name="ai_chat_title">AI Assistant: %s</string>
+    <string name="ai_chat_extracting">Analyzing documents…</string>
+    <string name="ai_chat_placeholder">Ask about the object…</string>
+    <string name="ai_chat_send">Send</string>
+    <string name="ai_chat_user_label">You</string>
+    <string name="ai_chat_model_label">AI Assistant</string>
+    <string name="ai_chat_welcome_message">Welcome! I am your AI assistant for %1$s. How can I help you based on the documentation?</string>
+    <string name="ai_chat_context_object">Object: %s</string>
+    <string name="ai_chat_context_description">Description: %s</string>
+    <string name="ai_chat_context_no_description">No description available.</string>
+    <string name="ai_chat_context_doc_header">--- Document: %s ---</string>
+    <string name="ai_chat_error_no_response">The AI did not respond.</string>
+    <string name="ai_chat_error_communication">An error occurred while communicating with the AI: %s</string>
 </resources>

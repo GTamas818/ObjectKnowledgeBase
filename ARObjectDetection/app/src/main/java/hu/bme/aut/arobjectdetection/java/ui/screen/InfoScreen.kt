@@ -18,8 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,8 +50,9 @@ fun InfoScreen(
     detectedLabels: List<String>,
     highlightedLabel: String? = null,
     onBack: () -> Unit,
+    onAiChatClick: (MobileKnowledgeResponse, List<File>) -> Unit,
     thumbnailProvider: (String) -> Bitmap?,
-    viewModel: KnowledgeViewModel = viewModel()
+    viewModel: KnowledgeViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
@@ -59,7 +61,7 @@ fun InfoScreen(
     var version by remember { mutableStateOf(modelVersion) }
     var label by remember { mutableStateOf(highlightedLabel ?: "") }
 
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pagerState = rememberPagerState { 2 }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -73,6 +75,7 @@ fun InfoScreen(
     }
 
     Scaffold(
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         topBar = {
             TopAppBar(
                 title = { 
@@ -80,7 +83,7 @@ fun InfoScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.back))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -152,6 +155,10 @@ fun InfoScreen(
                         onLoadClick = { viewModel.loadKnowledge(name, version, label) },
                         onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
                         onOpen = { DocumentOpener.open(context, it) },
+                        onAiClick = { knowledge -> 
+                            val files = knowledge.documents.mapNotNull { uiState.downloadedFiles[it.id] }
+                            onAiChatClick(knowledge, files)
+                        },
                         thumbnailProvider = if (highlightedLabel != null) thumbnailProvider else { _ -> null }
                     )
                 } else {
@@ -159,6 +166,10 @@ fun InfoScreen(
                         uiState = uiState,
                         onDownload = { doc -> viewModel.downloadDocument(context, doc.id, doc.fileName) },
                         onOpen = { DocumentOpener.open(context, it) },
+                        onAiClick = { knowledge -> 
+                            val files = knowledge.documents.mapNotNull { uiState.downloadedFiles[it.id] }
+                            onAiChatClick(knowledge, files)
+                        },
                         thumbnailProvider = thumbnailProvider
                     )
                 }
@@ -179,6 +190,7 @@ fun SearchPage(
     onLoadClick: () -> Unit,
     onDownload: (MobileDocumentResponse) -> Unit,
     onOpen: (File) -> Unit,
+    onAiClick: (MobileKnowledgeResponse) -> Unit,
     thumbnailProvider: (String) -> Bitmap?
 ) {
     LazyColumn(
@@ -260,6 +272,7 @@ fun SearchPage(
                 isDownloading = uiState.isDownloading,
                 onDownload = onDownload,
                 onOpen = onOpen,
+                onAiClick = { onAiClick(item) },
                 thumbnail = thumbnailProvider(item.label)
             )
             Spacer(Modifier.height(16.dp))
@@ -272,6 +285,7 @@ fun LabelsPage(
     uiState: KnowledgeUiState,
     onDownload: (MobileDocumentResponse) -> Unit,
     onOpen: (File) -> Unit,
+    onAiClick: (MobileKnowledgeResponse) -> Unit,
     thumbnailProvider: (String) -> Bitmap?
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -305,6 +319,7 @@ fun LabelsPage(
                             isDownloading = uiState.isDownloading,
                             onDownload = onDownload,
                             onOpen = onOpen,
+                            onAiClick = { onAiClick(knowledge) },
                             thumbnail = thumbnailProvider(knowledge.label)
                         )
                         Spacer(Modifier.height(16.dp))
@@ -322,6 +337,7 @@ fun KnowledgeItem(
     isDownloading: Boolean,
     onDownload: (MobileDocumentResponse) -> Unit,
     onOpen: (File) -> Unit,
+    onAiClick: () -> Unit,
     thumbnail: Bitmap? = null
 ) {
     Card(
@@ -338,7 +354,7 @@ fun KnowledgeItem(
                 if (thumbnail != null) {
                     Image(
                         bitmap = thumbnail.asImageBitmap(),
-                        contentDescription = "Detected object",
+                        contentDescription = stringResource(R.string.image_description),
                         modifier = Modifier
                             .size(64.dp)
                             .clip(RoundedCornerShape(8.dp)),
@@ -352,6 +368,14 @@ fun KnowledgeItem(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f)
                 )
+
+                IconButton(onClick = onAiClick) {
+                    Icon(
+                        imageVector = Icons.Default.Face,
+                        contentDescription = stringResource(R.string.ai_chat_model_label),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
             Spacer(Modifier.height(8.dp))

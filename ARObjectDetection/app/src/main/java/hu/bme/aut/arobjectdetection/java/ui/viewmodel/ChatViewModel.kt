@@ -10,8 +10,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
 import hu.bme.aut.arobjectdetection.java.data.ai.ChatMessage
+import hu.bme.aut.arobjectdetection.java.data.ai.SpeechManager
 import hu.bme.aut.arobjectdetection.ml.R
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
@@ -37,9 +40,26 @@ class ChatViewModel(
     private val _isExtracting = MutableStateFlow(value = true)
     val isExtracting: StateFlow<Boolean> = _isExtracting
 
+    private val _isListening = MutableStateFlow(value = false)
+    val isListening: StateFlow<Boolean> = _isListening
+
+    private val _currentlySpeakingMessageId = MutableStateFlow<Long?>(null)
+    val currentlySpeakingMessageId: StateFlow<Long?> = _currentlySpeakingMessageId
+
+    private val _sttResult = MutableSharedFlow<String>()
+    val sttResult: SharedFlow<String> = _sttResult
+
+    private val speechManager = SpeechManager(context)
     private var contextText: String = ""
 
     init {
+        speechManager.setSpeechStateListener { utteranceId, isSpeaking ->
+            if (!isSpeaking) {
+                _currentlySpeakingMessageId.value = null
+            } else {
+                _currentlySpeakingMessageId.value = utteranceId?.toLongOrNull()
+            }
+        }
         prepareContext()
     }
 
@@ -97,6 +117,49 @@ class ChatViewModel(
             _messages.value += aiMessage
             _isLoading.value = false
         }
+    }
+
+    /**
+     * Starts voice recognition.
+     */
+    fun startVoiceInput(onError: (Int) -> Unit) {
+        speechManager.startListening(
+            onResult = { text ->
+                viewModelScope.launch {
+                    _sttResult.emit(text)
+                }
+            },
+            onError = onError,
+            onStateChange = { active -> _isListening.value = active }
+        )
+    }
+
+    /**
+     * Stops voice recognition.
+     */
+    fun stopVoiceInput() {
+        speechManager.stopListening()
+        _isListening.value = false
+    }
+
+    /**
+     * Speaks the given message text.
+     */
+    fun speak(message: ChatMessage) {
+        speechManager.speak(message.text, message.timestamp.toString())
+    }
+
+    /**
+     * Stops any current speech.
+     */
+    fun stopSpeaking() {
+        speechManager.stopSpeaking()
+        _currentlySpeakingMessageId.value = null
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        speechManager.shutdown()
     }
 }
 

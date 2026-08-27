@@ -72,4 +72,10 @@
     <string name="ai_chat_context_doc_header">--- Dokumentum: %s ---</string>
     <string name="ai_chat_error_no_response">Az AI nem válaszolt.</string>
     <string name="ai_chat_error_communication">Hiba történt az AI-val való kommunikáció során: %s</string>
+    <string name="ai_chat_mic_desc">Hangalapú bevitel</string>
+    <string name="ai_chat_stop_mic_desc">Leállítás</string>
+    <string name="ai_chat_speaker_desc">Üzenet felolvasása</string>
+    <string name="ai_chat_stop_speaker_desc">Felolvasás leállítása</string>
+    <string name="ai_chat_speech_not_available">A hangfelismerés nem elérhető ezen az eszközön.</string>
+    <string name="ai_chat_permission_mic">A hangalapú bevitelhez mikrofon hozzáférés szükséges.</string>
 </resources>

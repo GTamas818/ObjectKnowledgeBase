@@ -73,4 +73,10 @@
     <string name="ai_chat_context_doc_header">--- Document: %s ---</string>
     <string name="ai_chat_error_no_response">The AI did not respond.</string>
     <string name="ai_chat_error_communication">An error occurred while communicating with the AI: %s</string>
+    <string name="ai_chat_mic_desc">Listen</string>
+    <string name="ai_chat_stop_mic_desc">Stop listening</string>
+    <string name="ai_chat_speaker_desc">Read message</string>
+    <string name="ai_chat_stop_speaker_desc">Stop reading</string>
+    <string name="ai_chat_speech_not_available">Speech recognition is not available on this device.</string>
+    <string name="ai_chat_permission_mic">Microphone permission is required for voice input.</string>
 </resources>

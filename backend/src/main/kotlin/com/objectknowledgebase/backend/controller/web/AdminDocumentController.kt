@@ -78,7 +78,7 @@ class AdminDocumentController(
                 val document = service.findById(id)
                 val resource = service.download(id)
 
-                val originalName = document.originalFileName ?: "file_$id"
+                val originalName = document.originalFileName
                 val count = nameCounts.getOrDefault(originalName, 0)
                 val entryName = if (count == 0) {
                     originalName

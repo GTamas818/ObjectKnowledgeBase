@@ -19,6 +19,7 @@
 package hu.bme.aut.arobjectdetection.java.ml.classification
 
 import android.app.Activity
+import android.graphics.Bitmap
 import android.graphics.Bitmap.createBitmap
 import android.graphics.Bitmap.createScaledBitmap
 import android.media.Image
@@ -54,9 +55,12 @@ class MLKitObjectDetector(context: Activity) : ObjectDetector(context) {
   override suspend fun analyze(image: Image, imageRotation: Int): List<DetectedObjectResult> {
     // `image` is in YUV (https://developers.google.com/ar/reference/java/com/google/ar/core/Frame#acquireCameraImage()),
     val convertYuv = convertYuv(image)
+    return analyzeBitmap(convertYuv, imageRotation)
+  }
 
+  override suspend fun analyzeBitmap(bitmap: Bitmap, imageRotation: Int): List<DetectedObjectResult> {
     // The model performs best on upright images, so rotate it.
-    val rotatedImage = ImageUtils.rotateBitmap(convertYuv, imageRotation)
+    val rotatedImage = ImageUtils.rotateBitmap(bitmap, imageRotation)
 
     val inputImage = InputImage.fromBitmap(rotatedImage, 0)
 

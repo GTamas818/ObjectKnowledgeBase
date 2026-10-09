@@ -41,6 +41,11 @@ abstract class ObjectDetector(val context: Context) {
   abstract suspend fun analyze(image: Image, imageRotation: Int): List<DetectedObjectResult>
 
   /**
+   * Infers a list of [DetectedObjectResult] given a [Bitmap].
+   */
+  abstract suspend fun analyzeBitmap(bitmap: Bitmap, imageRotation: Int): List<DetectedObjectResult>
+
+  /**
    * [Frame.acquireCameraImage] returns an image in YUV format.
    * https://developers.google.com/ar/reference/java/com/google/ar/core/Frame#acquireCameraImage()
    *

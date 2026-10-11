@@ -1,4 +1,5 @@
-import { Button, Grid, Link, Paper, Typography } from "@mui/material";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { Box, Button, CircularProgress, Grid, Link, Paper, Typography } from "@mui/material";
 import {
     Description as DescriptionIcon,
     Download as DownloadIcon,
@@ -6,10 +7,9 @@ import {
     Preview as PreviewIcon,
     Psychology as PsychologyIcon
 } from "@mui/icons-material";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import StatisticCard from "../../components/dashboard/StatisticCard";
-import { DataGrid, type GridColDef, type GridRenderCellParams } from "@mui/x-data-grid";
+import type { DataGridProps, GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import type { DocumentResponse } from "../../types/document";
 import { downloadDocument } from "../../api/documentApi";
 import DocumentPreviewDialog from "../../components/dialogs/DocumentPreviewDialog";
@@ -18,6 +18,71 @@ import { getErrorMessage } from "../../api/errorUtils";
 import AppSnackbar from "../../components/common/AppSnackbar";
 import type { DashboardResponse } from "../../types/dashboard";
 import { getDashboard } from "../../api/dashboardApi";
+
+const LazyDataGrid = lazy(async () => {
+    const { DataGrid } = await import("@mui/x-data-grid");
+    return { default: DataGrid as ComponentType<DataGridProps<DocumentResponse>> };
+});
+
+function DeferredDataGrid({ rows, columns }: {
+    rows: DocumentResponse[];
+    columns: GridColDef<DocumentResponse>[];
+}) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [isNearViewport, setIsNearViewport] = useState(
+        () => typeof IntersectionObserver === "undefined"
+    );
+
+    useEffect(() => {
+        if (typeof IntersectionObserver === "undefined") {
+            return;
+        }
+
+        const container = containerRef.current;
+        if (!container) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry?.isIntersecting) {
+                setIsNearViewport(true);
+                observer.disconnect();
+            }
+        }, { rootMargin: "300px" });
+
+        observer.observe(container);
+
+        return () => observer.disconnect();
+    }, []);
+
+    return (
+        <Box ref={containerRef} sx={{ minHeight: 220 }}>
+            {isNearViewport ? (
+                <Suspense fallback={(
+                    <Box role="status" aria-label="Loading recent documents" sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+                        <CircularProgress size={24} />
+                    </Box>
+                )}>
+                    <LazyDataGrid
+                        rows={rows}
+                        columns={columns}
+                        autoHeight
+                        disableRowSelectionOnClick
+                        pageSizeOptions={[5, 10, 20]}
+                        initialState={{
+                            pagination: {
+                                paginationModel: {
+                                    pageSize: 5,
+                                    page: 0
+                                }
+                            }
+                        }}
+                    />
+                </Suspense>
+            ) : null}
+        </Box>
+    );
+}
 
 export default function DashboardPage() {
     const navigate = useNavigate();
@@ -200,20 +265,9 @@ export default function DashboardPage() {
                     : "#1e293b"
                 })}
             >
-                <DataGrid
+                <DeferredDataGrid
                     rows={dashboard?.recentDocuments ?? []}
                     columns={columns}
-                    autoHeight
-                    disableRowSelectionOnClick
-                    pageSizeOptions={[5, 10, 20]}
-                    initialState={{
-                        pagination: {
-                            paginationModel: {
-                                pageSize: 5,
-                                page: 0
-                            }
-                        }
-                    }}
                 />
             </Paper>
 

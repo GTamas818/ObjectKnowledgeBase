@@ -33,7 +33,7 @@ class AdminDocumentController(
     ): ResponseEntity<List<DocumentResponse>> {
         val request = UploadDocumentRequest(knowledgeObjectId, files)
         val documents = service.upload(request)
-        return ResponseEntity.ok(mapper.toResponseList(documents))
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponseList(documents))
     }
 
     @GetMapping("/{id}")
@@ -132,7 +132,7 @@ class AdminDocumentController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
     fun deleteMultiple(@RequestBody ids: List<Long>) {
-        ids.forEach { service.delete(it) }
+        service.bulkDelete(ids)
     }
 
     @GetMapping("/by-knowledge-object/{knowledgeObjectId}")

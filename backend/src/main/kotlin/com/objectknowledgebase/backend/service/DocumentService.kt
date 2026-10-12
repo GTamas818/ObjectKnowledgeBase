@@ -44,45 +44,56 @@ class DocumentService(
             }
         }
 
-        return request.files.map { file ->
-            if (file.contentType !in listOf(
-                    "application/pdf",
-                    "text/plain",
-                    "image/png",
-                    "image/jpeg",
-                    "image/jpg",
-                    "image/gif",
-                    "image/webp"
-                )
-            ) {
-                throw StorageException(
-                    type = StorageErrorType.UNSUPPORTED_MEDIA_TYPE,
-                    "File type '${file.contentType}' is not supported."
-                )
+        val storedFileNames = mutableListOf<String>()
+        return try {
+            request.files.map { file ->
+                if (file.contentType !in listOf(
+                        "application/pdf",
+                        "text/plain",
+                        "image/png",
+                        "image/jpeg",
+                        "image/jpg",
+                        "image/gif",
+                        "image/webp"
+                    )
+                ) {
+                    throw StorageException(
+                        type = StorageErrorType.UNSUPPORTED_MEDIA_TYPE,
+                        "File type '${file.contentType}' is not supported."
+                    )
+                }
+
+                val storedFileName = storageService.store(file)
+                storedFileNames.add(storedFileName)
+
+                try {
+                    val document = Document(
+                        knowledgeObject = knowledgeObject,
+                        originalFileName = file.originalFilename ?: "unknown",
+                        storedFileName = storedFileName,
+                        contentType = file.contentType ?: "application/octet-stream",
+                        fileSize = file.size
+                    )
+
+                    documentRepository.save(document)
+
+                } catch (e: Exception) {
+                    throw StorageException(
+                        type = StorageErrorType.INTERNAL_SERVER_ERROR,
+                        message = "DB record could not be uploaded: ${e.message}.",
+                        cause = e
+                    )
+                }
             }
-
-            val storedFileName = storageService.store(file)
-
-            try {
-                val document = Document(
-                    knowledgeObject = knowledgeObject,
-                    originalFileName = file.originalFilename ?: "unknown",
-                    storedFileName = storedFileName,
-                    contentType = file.contentType ?: "application/octet-stream",
-                    fileSize = file.size
-                )
-
-                documentRepository.save(document)
-
-            } catch (e: Exception) {
-                storageService.delete(storedFileName)
-
-                throw StorageException(
-                    type = StorageErrorType.INTERNAL_SERVER_ERROR,
-                    message = "DB record could not be uploaded: ${e.message}.",
-                    cause = e
-                )
+        } catch (e: Exception) {
+            storedFileNames.forEach { storedFileName ->
+                try {
+                    storageService.delete(storedFileName)
+                } catch (cleanupException: Exception) {
+                    e.addSuppressed(cleanupException)
+                }
             }
+            throw e
         }
     }
 
@@ -112,6 +123,15 @@ class DocumentService(
         val document = findById(id)
         documentRepository.deleteById(id)
         storageService.delete(document.storedFileName)
+    }
+
+    @Transactional
+    fun bulkDelete(ids: List<Long>) {
+        val documents = ids.map { findById(it) }
+        documents.forEach { document ->
+            documentRepository.deleteById(document.id)
+            storageService.delete(document.storedFileName)
+        }
     }
 
     @Transactional(readOnly = true)

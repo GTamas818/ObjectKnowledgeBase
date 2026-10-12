@@ -2,12 +2,14 @@ package com.objectknowledgebase.backend.service
 
 import com.objectknowledgebase.backend.dto.request.CreateKnowledgeObjectRequest
 import com.objectknowledgebase.backend.dto.request.UpdateKnowledgeObjectRequest
+import com.objectknowledgebase.backend.entity.Document
 import com.objectknowledgebase.backend.entity.KnowledgeObject
 import com.objectknowledgebase.backend.entity.MlModel
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
+import com.objectknowledgebase.backend.repository.DocumentRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -23,7 +25,14 @@ class KnowledgeObjectServiceTest {
 
     private val knowledgeObjectRepository = Mockito.mock(KnowledgeObjectRepository::class.java)
     private val mlModelRepository = Mockito.mock(MlModelRepository::class.java)
-    private val service = KnowledgeObjectService(knowledgeObjectRepository, mlModelRepository)
+    private val documentRepository = Mockito.mock(DocumentRepository::class.java)
+    private val storageService = Mockito.mock(StorageService::class.java)
+    private val service = KnowledgeObjectService(
+        knowledgeObjectRepository,
+        mlModelRepository,
+        documentRepository,
+        storageService
+    )
 
     @Test
     fun `create saves a knowledge object when its label is unique for the model`() {
@@ -111,10 +120,20 @@ class KnowledgeObjectServiceTest {
     fun `delete removes the knowledge object`() {
         val model = MlModel(id = 1, name = "detector", version = "1.0")
         val existing = knowledgeObject(id = 10, model = model, label = "car")
+        val document = Document(
+            knowledgeObject = existing,
+            originalFileName = "car.txt",
+            storedFileName = "stored-car.txt",
+            contentType = "text/plain",
+            fileSize = 4
+        )
         `when`(knowledgeObjectRepository.findById(existing.id)).thenReturn(Optional.of(existing))
+        `when`(documentRepository.findAllByKnowledgeObject(existing)).thenReturn(listOf(document))
 
         service.delete(existing.id)
 
+        verify(documentRepository).deleteAll(listOf(document))
+        verify(storageService).delete(document.storedFileName)
         verify(knowledgeObjectRepository).delete(existing)
     }
 

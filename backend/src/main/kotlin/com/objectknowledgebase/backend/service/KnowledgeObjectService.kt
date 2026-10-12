@@ -6,6 +6,7 @@ import com.objectknowledgebase.backend.entity.KnowledgeObject
 import com.objectknowledgebase.backend.exception.DuplicateResourceException
 import com.objectknowledgebase.backend.exception.KnowledgeObjectNotFoundException
 import com.objectknowledgebase.backend.exception.ModelNotFoundException
+import com.objectknowledgebase.backend.repository.DocumentRepository
 import com.objectknowledgebase.backend.repository.KnowledgeObjectRepository
 import com.objectknowledgebase.backend.repository.MlModelRepository
 import org.springframework.stereotype.Service
@@ -14,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional
 @Service
 class KnowledgeObjectService(
     private val knowledgeObjectRepository: KnowledgeObjectRepository,
-    private val mlModelRepository: MlModelRepository
+    private val mlModelRepository: MlModelRepository,
+    private val documentRepository: DocumentRepository,
+    private val storageService: StorageService
 ) {
 
     fun findAll(): List<KnowledgeObject> = knowledgeObjectRepository.findAll()
@@ -97,6 +100,9 @@ class KnowledgeObjectService(
                 )
             }
 
+        val documents = documentRepository.findAllByKnowledgeObject(entity)
+        documentRepository.deleteAll(documents)
+        documents.forEach { document -> storageService.delete(document.storedFileName) }
         knowledgeObjectRepository.delete(entity)
     }
 

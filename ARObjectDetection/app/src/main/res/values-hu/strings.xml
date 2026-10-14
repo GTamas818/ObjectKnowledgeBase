@@ -78,4 +78,5 @@
     <string name="ai_chat_stop_speaker_desc">Felolvasás leállítása</string>
     <string name="ai_chat_speech_not_available">A hangfelismerés nem elérhető ezen az eszközön.</string>
     <string name="ai_chat_permission_mic">A hangalapú bevitelhez mikrofon hozzáférés szükséges.</string>
+    <string name="ai_chat_context_overflow">Kontextus túllépés.</string>
 </resources>

@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -250,12 +252,33 @@ fun ChatBubble(
                     tonalElevation = 2.dp,
                     modifier = Modifier.weight(1f, fill = false)
                 ) {
-                    Text(
-                        text = message.text,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                        color = textColor,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    ) {
+                        Text(
+                            text = message.text,
+                            color = textColor,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val isCloud = message.source.contains("Cloud")
+                            Icon(
+                                imageVector = if (isCloud) Icons.Default.Cloud else Icons.Default.CloudOff,
+                                contentDescription = message.source,
+                                modifier = Modifier.size(14.dp),
+                                tint = textColor.copy(alpha = 0.7f)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = message.source,
+                                color = textColor.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
                 }
                 
                 Spacer(Modifier.width(4.dp))

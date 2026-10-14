@@ -5,6 +5,7 @@ package hu.bme.aut.arobjectdetection.java.ui.viewmodel
 
 import android.content.Context
 import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
+import hu.bme.aut.arobjectdetection.java.data.ai.AiResponse
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +57,7 @@ class ChatViewModelTest {
 
     @Test
     fun testSendMessageAddsUserAndModelMessages() = runTest(testDispatcher) {
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns "AI response text"
+        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("AI response text", "Gemini (Cloud)")
 
         viewModel.sendMessage("Hello AI")
         testDispatcher.scheduler.advanceUntilIdle()
@@ -68,5 +69,20 @@ class ChatViewModelTest {
         assertEquals("user", messages[1].role)
         assertEquals("AI response text", messages[2].text)
         assertEquals("model", messages[2].role)
+        assertEquals("Gemini (Cloud)", messages[2].source)
+    }
+
+    @Test
+    fun testSendMessageOfflineFallbackSource() = runTest(testDispatcher) {
+        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("Offline Gemma response", "Gemma (Offline)")
+
+        viewModel.sendMessage("Offline question")
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val messages = viewModel.messages.value
+        assertEquals(3, messages.size)
+        assertEquals("Offline Gemma response", messages[2].text)
+        assertEquals("model", messages[2].role)
+        assertEquals("Gemma (Offline)", messages[2].source)
     }
 }

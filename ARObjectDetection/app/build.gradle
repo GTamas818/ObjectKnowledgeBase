@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId "hu.bme.aut.arobjectdetection.ml"
-        minSdk 24
+        minSdk 26
         targetSdk 36
         versionCode 1
         versionName "1.0"
@@ -131,6 +131,8 @@ dependencies {
 
     // Gemini AI
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
+    // MediaPipe GenAI (Local Gemma)
+    implementation("com.google.mediapipe:tasks-genai:0.10.35")
     
     // PDF processing
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")

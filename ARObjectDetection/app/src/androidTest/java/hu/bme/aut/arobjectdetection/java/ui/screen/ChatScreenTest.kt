@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
+import hu.bme.aut.arobjectdetection.java.data.ai.AiResponse
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.ChatViewModel
 import hu.bme.aut.arobjectdetection.ml.R
 import io.mockk.coEvery
@@ -62,7 +63,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns "AI answer"
+        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("AI answer", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})
@@ -140,7 +141,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns "Here is your laptop info."
+        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})
@@ -173,7 +174,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns "Here is your laptop info."
+        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})

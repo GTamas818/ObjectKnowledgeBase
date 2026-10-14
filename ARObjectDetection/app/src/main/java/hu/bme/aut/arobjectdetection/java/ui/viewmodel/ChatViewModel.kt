@@ -112,8 +112,8 @@ class ChatViewModel(
         _isLoading.value = true
         viewModelScope.launch {
             // History is passed as is, AiChatService will now handle the context via systemInstruction
-            val responseText = aiChatService.getResponse(text, _messages.value.dropLast(1), contextText)
-            val aiMessage = ChatMessage(responseText, "model")
+            val aiResponse = aiChatService.getResponse(text, _messages.value.dropLast(1), contextText)
+            val aiMessage = ChatMessage(aiResponse.text, "model", source = aiResponse.source)
             _messages.value += aiMessage
             _isLoading.value = false
         }

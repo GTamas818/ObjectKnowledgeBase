@@ -79,4 +79,5 @@
     <string name="ai_chat_stop_speaker_desc">Stop reading</string>
     <string name="ai_chat_speech_not_available">Speech recognition is not available on this device.</string>
     <string name="ai_chat_permission_mic">Microphone permission is required for voice input.</string>
+    <string name="ai_chat_context_overflow">Context overflow.</string>
 </resources>

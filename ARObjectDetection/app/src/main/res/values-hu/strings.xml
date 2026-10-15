@@ -29,6 +29,7 @@
     <string name="dismiss">Elvetés</string>
     <string name="move_phone_instruction">Mozgassa körbe a telefont\na terület feltérképezéséhez.</string>
     <string name="information">Információ</string>
+    <string name="settings_title">Beállítások</string>
 
     <!-- Info Screen -->
     <string name="object_info_title">Objektum Információk</string>

@@ -50,7 +50,8 @@ class ARScreenTest {
                 renderer = renderer,
                 viewModel = viewModel,
                 arCoreSessionHelper = arCoreHelper,
-                onInfoClick = {}
+                onInfoClick = {},
+                onSettingsClick = {}
             )
         }
 
@@ -102,7 +103,8 @@ class ARScreenTest {
                 renderer = renderer,
                 viewModel = viewModel,
                 arCoreSessionHelper = arCoreHelper,
-                onInfoClick = {}
+                onInfoClick = {},
+                onSettingsClick = {}
             )
         }
 

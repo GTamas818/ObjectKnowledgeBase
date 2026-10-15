@@ -37,6 +37,7 @@ import hu.bme.aut.arobjectdetection.java.ml.classification.ObjectDetector
 import hu.bme.aut.arobjectdetection.java.ml.render.LabelRender
 import hu.bme.aut.arobjectdetection.java.ml.render.ObjectRenderer
 import hu.bme.aut.arobjectdetection.java.ml.render.PointCloudRender
+import hu.bme.aut.arobjectdetection.java.data.settings.SettingsRepository
 import hu.bme.aut.arobjectdetection.ml.R
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.NotYetAvailableException
@@ -61,6 +62,27 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   val pointCloudRender = PointCloudRender()
   val labelRenderer = LabelRender()
   val objectRenderer = ObjectRenderer()
+
+  private val settingsRepository = SettingsRepository(activity.applicationContext)
+  private var arrowSizeMultiplier = 1.0f
+
+  init {
+    launch {
+      settingsRepository.markerSize.collect { pointCloudRender.setPointSize(it) }
+    }
+    launch {
+      settingsRepository.markerColor.collect { pointCloudRender.setPointColor(it) }
+    }
+    launch {
+      settingsRepository.labelSize.collect { labelRenderer.cache.setTextSize(it) }
+    }
+    launch {
+      settingsRepository.labelColor.collect { labelRenderer.cache.setTextColor(it) }
+    }
+    launch {
+      settingsRepository.arrowSize.collect { arrowSizeMultiplier = it }
+    }
+  }
 
   val viewMatrix = FloatArray(16)
   val projectionMatrix = FloatArray(16)
@@ -254,7 +276,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
         displayLabel
       )
       val arrowPose = anchor.pose.compose(Pose.makeTranslation(0f, 0.2f, 0f))
-      objectRenderer.draw(render, viewMatrix, projectionMatrix, arrowPose, 0.05f, 0f, 90f, 0f)
+      objectRenderer.draw(render, viewMatrix, projectionMatrix, arrowPose, 0.05f * arrowSizeMultiplier, 0f, 90f, 0f)
     }
 
     // Hit Testing & Selection logic

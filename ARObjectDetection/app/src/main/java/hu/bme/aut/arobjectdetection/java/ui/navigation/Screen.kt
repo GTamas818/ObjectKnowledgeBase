@@ -26,4 +26,7 @@ sealed interface Screen : NavKey {
         val documentPaths: List<String>,
         val sessionId: String
     ) : Screen
+
+    @Serializable
+    data object Settings : Screen
 }

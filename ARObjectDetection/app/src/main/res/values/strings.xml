@@ -29,6 +29,7 @@
     <string name="dismiss">Dismiss</string>
     <string name="move_phone_instruction">Move your phone around\nto scan the area.</string>
     <string name="information">Information</string>
+    <string name="settings_title">Settings</string>
 
 
     <!-- Info Screen -->

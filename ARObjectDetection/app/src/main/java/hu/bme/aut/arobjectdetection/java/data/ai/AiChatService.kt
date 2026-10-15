@@ -88,7 +88,8 @@ class AiChatService(private val context: Context) {
     suspend fun getResponse(
         message: String, 
         history: List<ChatMessage>, 
-        contextText: String
+        contextText: String,
+        aiMode: String = "AUTO"
     ): AiResponse = withContext(Dispatchers.IO) {
         val systemInstruction = """
             You are an AI Expert Assistant for an Augmented Reality application.
@@ -104,8 +105,8 @@ class AiChatService(private val context: Context) {
             $contextText
         """.trimIndent()
 
-        // 1. Try Gemini Cloud if network is available
-        if (isNetworkAvailable()) {
+        // 1. Try Gemini Cloud if online AND aiMode is "AUTO"
+        if (aiMode == "AUTO" && isNetworkAvailable()) {
             try {
                 val model = createModel(systemInstruction)
                 val chat = model.startChat(
@@ -121,7 +122,7 @@ class AiChatService(private val context: Context) {
                 Log.w("AiChatService", "Gemini cloud call failed, falling back to local Gemma", e)
             }
         } else {
-            Log.d("AiChatService", "Device is offline. Using local Gemma fallback.")
+            Log.d("AiChatService", "AI mode is $aiMode or device is offline. Using local Gemma.")
         }
 
         // 2. Fallback to Local Gemma

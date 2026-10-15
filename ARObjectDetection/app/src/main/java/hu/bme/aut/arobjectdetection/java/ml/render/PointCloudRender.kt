@@ -18,6 +18,7 @@
 
 package hu.bme.aut.arobjectdetection.java.ml.render
 
+import android.graphics.Color
 import com.google.ar.core.PointCloud
 import hu.bme.aut.arobjectdetection.java.common.samplerender.Mesh
 import hu.bme.aut.arobjectdetection.java.common.samplerender.SampleRender
@@ -32,16 +33,16 @@ class PointCloudRender {
   // Keep track of the last point cloud rendered to avoid updating the VBO if point cloud
   // was not changed.  Do this using the timestamp since we can't compare PointCloud objects.
   var lastPointCloudTimestamp: Long = 0
+  private var pointSizeValue = 30.0f
+  private var colorValue = floatArrayOf(31.0f / 255.0f, 188.0f / 255.0f, 210.0f / 255.0f, 1.0f)
 
   fun onSurfaceCreated(render: SampleRender) {
     // Point cloud
     pointCloudShader = Shader.createFromAssets(
       render, "shaders/point_cloud.vert", "shaders/point_cloud.frag",  /*defines=*/null
     )
-      .setVec4(
-        "u_Color", floatArrayOf(31.0f / 255.0f, 188.0f / 255.0f, 210.0f / 255.0f, 1.0f)
-      )
-      .setFloat("u_PointSize", 30.0f)
+      .setVec4("u_Color", colorValue)
+      .setFloat("u_PointSize", pointSizeValue)
 
     // four entries per vertex: X, Y, Z, confidence
     pointCloudVertexBuffer = VertexBuffer(render, 4, null)
@@ -62,5 +63,23 @@ class PointCloudRender {
     }
     pointCloudShader.setMat4("u_ModelViewProjection", modelViewProjectionMatrix)
     render.draw(pointCloudMesh, pointCloudShader)
+  }
+
+  fun setPointSize(size: Float) {
+    pointSizeValue = size * 30.0f
+    if (::pointCloudShader.isInitialized) {
+      pointCloudShader.setFloat("u_PointSize", pointSizeValue)
+    }
+  }
+
+  fun setPointColor(colorInt: Int) {
+    val r = Color.red(colorInt) / 255.0f
+    val g = Color.green(colorInt) / 255.0f
+    val b = Color.blue(colorInt) / 255.0f
+    val a = Color.alpha(colorInt) / 255.0f
+    colorValue = floatArrayOf(r, g, b, a)
+    if (::pointCloudShader.isInitialized) {
+      pointCloudShader.setVec4("u_Color", colorValue)
+    }
   }
 }

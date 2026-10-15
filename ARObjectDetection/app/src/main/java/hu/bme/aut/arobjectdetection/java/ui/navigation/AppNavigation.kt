@@ -4,6 +4,7 @@
 package hu.bme.aut.arobjectdetection.java.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -20,8 +21,11 @@ import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
 import hu.bme.aut.arobjectdetection.java.ui.screen.ARScreen
 import hu.bme.aut.arobjectdetection.java.ui.screen.ChatScreen
 import hu.bme.aut.arobjectdetection.java.ui.screen.InfoScreen
+import hu.bme.aut.arobjectdetection.java.ui.screen.SettingsScreen
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.ChatViewModel
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.ChatViewModelFactory
+import hu.bme.aut.arobjectdetection.java.ui.viewmodel.SettingsViewModel
+import hu.bme.aut.arobjectdetection.java.ui.viewmodel.SettingsViewModelFactory
 import androidx.compose.ui.platform.LocalContext
 import java.util.UUID
 
@@ -40,8 +44,8 @@ fun AppNavigation(
             override val navigationEventDispatcher = NavigationEventDispatcher()
         }
     }
-    
-    androidx.compose.runtime.CompositionLocalProvider(
+
+    CompositionLocalProvider(
         LocalNavigationEventDispatcherOwner provides dispatcherOwner
     ) {
         NavDisplay(
@@ -53,8 +57,8 @@ fun AppNavigation(
                     ARScreen(
                         renderer = renderer,
                         viewModel = viewModel,
-                        arCoreSessionHelper = arCoreSessionHelper
-                    ) { label ->
+                        arCoreSessionHelper = arCoreSessionHelper,
+                        onInfoClick = { label ->
                             backStack.add(
                                 Screen.Info(
                                     modelName = renderer.currentAnalyzer.modelName,
@@ -63,7 +67,11 @@ fun AppNavigation(
                                     highlightedLabel = label
                                 )
                             )
+                        },
+                        onSettingsClick = {
+                            backStack.add(Screen.Settings)
                         }
+                    )
                 }
 
                 entry<Screen.Info> { key ->
@@ -104,6 +112,17 @@ fun AppNavigation(
                     
                     ChatScreen(
                         viewModel = chatViewModel,
+                        onBack = { backStack.removeLastOrNull() }
+                    )
+                }
+
+                entry<Screen.Settings> {
+                    val context = LocalContext.current
+                    val settingsViewModel: SettingsViewModel = viewModel(
+                        factory = SettingsViewModelFactory(context.applicationContext)
+                    )
+                    SettingsScreen(
+                        viewModel = settingsViewModel,
                         onBack = { backStack.removeLastOrNull() }
                     )
                 }

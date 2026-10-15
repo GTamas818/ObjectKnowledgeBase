@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,7 +50,8 @@ fun ARScreen(
     renderer: AppRenderer,
     viewModel: MainViewModel,
     arCoreSessionHelper: ARCoreSessionLifecycleHelper,
-    onInfoClick: (String?) -> Unit
+    onInfoClick: (String?) -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceView by remember { mutableStateOf<GLSurfaceView?>(null) }
@@ -68,14 +70,19 @@ fun ARScreen(
             surfaceView = surfaceView
         )
 
-        InfoButton(
+        Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(16.dp),
-            onClick = { onInfoClick(null) },
-            enabled = viewModel.trackingStable
-        )
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SettingsButton(onClick = onSettingsClick)
+            InfoButton(
+                onClick = { onInfoClick(null) },
+                enabled = viewModel.trackingStable
+            )
+        }
 
         // Floating Info Card
         val selectedLabel = viewModel.selectedLabel
@@ -204,6 +211,27 @@ fun InfoButton(
                 Icons.Default.Info,
                 contentDescription = stringResource(R.string.information),
                 tint = if (enabled) Color.White else Color.Gray
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.size(48.dp),
+        color = Color.Black.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.Default.Settings,
+                contentDescription = stringResource(R.string.settings_title),
+                tint = Color.White
             )
         }
     }

@@ -98,6 +98,22 @@ class TextTextureCache {
     style = Paint.Style.STROKE
   }
 
+  fun setTextSize(size: Float) {
+    val px = size * 2.0f
+    if (textPaint.textSize != px) {
+      textPaint.textSize = px
+      strokePaint.textSize = px
+      clear()
+    }
+  }
+
+  fun setTextColor(colorInt: Int) {
+    if (textPaint.color != colorInt) {
+      textPaint.color = colorInt
+      clear()
+    }
+  }
+
   private fun generateBitmapFromString(string: String): Bitmap {
     val w = 256
     val h = 256

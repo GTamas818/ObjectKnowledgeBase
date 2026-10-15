@@ -11,11 +11,13 @@ import androidx.lifecycle.viewModelScope
 import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
 import hu.bme.aut.arobjectdetection.java.data.ai.ChatMessage
 import hu.bme.aut.arobjectdetection.java.data.ai.SpeechManager
+import hu.bme.aut.arobjectdetection.java.data.settings.SettingsRepository
 import hu.bme.aut.arobjectdetection.ml.R
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -28,7 +30,8 @@ class ChatViewModel(
     val displayName: String,
     private val description: String?,
     private val documentPaths: List<String>,
-    private val context: Context
+    private val context: Context,
+    private val settingsRepository: SettingsRepository = SettingsRepository(context)
 ) : ViewModel() {
 
     private val _messages = MutableStateFlow<List<ChatMessage>>(emptyList())
@@ -111,8 +114,9 @@ class ChatViewModel(
         
         _isLoading.value = true
         viewModelScope.launch {
+            val aiMode = settingsRepository.aiMode.first()
             // History is passed as is, AiChatService will now handle the context via systemInstruction
-            val aiResponse = aiChatService.getResponse(text, _messages.value.dropLast(1), contextText)
+            val aiResponse = aiChatService.getResponse(text, _messages.value.dropLast(1), contextText, aiMode)
             val aiMessage = ChatMessage(aiResponse.text, "model", source = aiResponse.source)
             _messages.value += aiMessage
             _isLoading.value = false

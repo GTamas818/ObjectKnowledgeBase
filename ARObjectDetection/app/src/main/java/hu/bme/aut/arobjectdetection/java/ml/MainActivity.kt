@@ -29,7 +29,10 @@ import com.google.ar.core.CameraConfig
 import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import hu.bme.aut.arobjectdetection.java.common.helpers.FullScreenHelper
+import hu.bme.aut.arobjectdetection.java.data.ai.ModelDownloadManager
 import hu.bme.aut.arobjectdetection.java.ui.navigation.AppNavigation
+import hu.bme.aut.arobjectdetection.java.ui.screen.ModelDownloadDialog
+import androidx.compose.runtime.remember
 import hu.bme.aut.arobjectdetection.ml.R
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.UnavailableApkTooOldException
@@ -117,11 +120,16 @@ class MainActivity : AppCompatActivity() {
     viewModel.setOnResetTriggered { renderer.onResetTriggered() }
 
     setContent {
+      val downloadManager = remember { ModelDownloadManager(this) }
       MaterialTheme {
         AppNavigation(
           renderer = renderer,
           viewModel = viewModel,
           arCoreSessionHelper = arCoreSessionHelper
+        )
+        ModelDownloadDialog(
+          downloadManager = downloadManager,
+          onDismiss = {}
         )
       }
     }

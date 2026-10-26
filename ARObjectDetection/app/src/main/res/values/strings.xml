@@ -81,4 +81,39 @@
     <string name="ai_chat_speech_not_available">Speech recognition is not available on this device.</string>
     <string name="ai_chat_permission_mic">Microphone permission is required for voice input.</string>
     <string name="ai_chat_context_overflow">Context overflow.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_marker_points">Marker Points</string>
+    <string name="settings_size_label">Size: %s</string>
+    <string name="settings_color">Color</string>
+    <string name="settings_label_texts">Label Texts</string>
+    <string name="settings_text_size">Text Size: %d sp</string>
+    <string name="settings_text_color">Text Color</string>
+    <string name="settings_arrow_object">3D Arrow Object</string>
+    <string name="settings_ai_mode">AI Assistant Mode</string>
+    <string name="settings_ai_auto">Auto (Fallback)</string>
+    <string name="settings_ai_offline_only">Offline Only</string>
+    <string name="settings_local_model">Local AI Model (Gemma)</string>
+    <string name="settings_model_installed">Installed</string>
+    <string name="settings_model_not_installed">Not Installed</string>
+    <string name="settings_model_installing">Installing…</string>
+    <string name="settings_delete">Delete</string>
+    <string name="settings_install">Install</string>
+    <string name="settings_done">Done</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_model_missing_title">Model Not Installed</string>
+    <string name="settings_model_missing_message">The local model is not installed, so this feature is not available.</string>
+
+    <!-- Model Download Dialog -->
+    <string name="download_dialog_title">Offline AI Assistant (Gemma)</string>
+    <string name="download_dialog_message">To enable offline AR assistance and offline AI chat without internet connection, you can download the local Gemma model (~1.5 GB). This ensures your assistant works anywhere!</string>
+    <string name="download_dialog_progress">Downloading Gemma model… %d%%</string>
+    <string name="download_dialog_complete">Download complete! Local AI assistant is ready.</string>
+    <string name="download_dialog_error">Download failed: %s</string>
+    <string name="error_not_enough_storage">Not enough free storage space on device (at least 2 GB required).</string>
+    <string name="error_no_internet">No internet connection. Please check your network and try again.</string>
+    <string name="error_connection_timeout">Connection timed out. Please try again.</string>
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_unknown">Unknown download error</string>
 </resources>

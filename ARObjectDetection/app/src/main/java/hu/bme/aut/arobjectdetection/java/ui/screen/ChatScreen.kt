@@ -5,10 +5,12 @@ package hu.bme.aut.arobjectdetection.java.ui.screen
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -281,9 +283,9 @@ fun ChatBubble(
                     }
                 }
                 
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(8.dp))
                 
-                IconButton(
+                Surface(
                     onClick = {
                         if (isSpeaking) {
                             onStopClick()
@@ -291,14 +293,20 @@ fun ChatBubble(
                             onSpeakClick()
                         }
                     },
-                    modifier = Modifier.size(24.dp)
+                    shape = CircleShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.size(32.dp),
+                    tonalElevation = 1.dp
                 ) {
-                    Icon(
-                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.PlayArrow,
-                        contentDescription = if (isSpeaking) stringResource(R.string.ai_chat_stop_speaker_desc) else stringResource(R.string.ai_chat_speaker_desc),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.PlayArrow,
+                            contentDescription = if (isSpeaking) stringResource(R.string.ai_chat_stop_speaker_desc) else stringResource(R.string.ai_chat_speaker_desc),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             } else {
                 Surface(

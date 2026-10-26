@@ -80,4 +80,39 @@
     <string name="ai_chat_speech_not_available">A hangfelismerés nem elérhető ezen az eszközön.</string>
     <string name="ai_chat_permission_mic">A hangalapú bevitelhez mikrofon hozzáférés szükséges.</string>
     <string name="ai_chat_context_overflow">Kontextus túllépés.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_marker_points">Jelölőpontok</string>
+    <string name="settings_size_label">Méret: %s</string>
+    <string name="settings_color">Szín</string>
+    <string name="settings_label_texts">Címke szövegek</string>
+    <string name="settings_text_size">Szöveg mérete: %d sp</string>
+    <string name="settings_text_color">Szöveg színe</string>
+    <string name="settings_arrow_object">3D Nyíl objektum</string>
+    <string name="settings_ai_mode">AI Asszisztens Mód</string>
+    <string name="settings_ai_auto">Automatikus (Fallback)</string>
+    <string name="settings_ai_offline_only">Csak Offline</string>
+    <string name="settings_local_model">Helyi AI Modell (Gemma)</string>
+    <string name="settings_model_installed">Telepítve</string>
+    <string name="settings_model_not_installed">Nincs telepítve</string>
+    <string name="settings_model_installing">Telepítés…</string>
+    <string name="settings_delete">Törlés</string>
+    <string name="settings_install">Telepítés</string>
+    <string name="settings_done">Kész</string>
+    <string name="settings_cancel">Mégse</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_model_missing_title">Modell nincs telepítve</string>
+    <string name="settings_model_missing_message">A lokális modell nincs telepítve, így ez a funkció nem elérhető.</string>
+
+    <!-- Model Download Dialog -->
+    <string name="download_dialog_title">Offline AI Asszisztens (Gemma)</string>
+    <string name="download_dialog_message">Az offline AR asszisztens és az offline csevegés internetkapcsolat nélküli használatához letöltheti a helyi Gemma modellt (~1.5 GB). Ez biztosítja, hogy az asszisztens bárhol működjön!</string>
+    <string name="download_dialog_progress">Gemma modell letöltése… %d%%</string>
+    <string name="download_dialog_complete">A letöltés kész! A helyi AI asszisztens készen áll.</string>
+    <string name="download_dialog_error">A letöltés sikertelen: %s</string>
+    <string name="error_not_enough_storage">Nincs elegendő szabad tárhely az eszközön (legalább 2 GB szükséges).</string>
+    <string name="error_no_internet">Nincs internetkapcsolat. Kérjük, ellenőrizze a hálózatot, és próbálja újra.</string>
+    <string name="error_connection_timeout">A kapcsolat túllépte az időkorlátot. Kérjük, próbálja újra.</string>
+    <string name="error_network">Hálózati hiba. Kérjük, ellenőrizze a kapcsolatot.</string>
+    <string name="error_unknown">Ismeretlen letöltési hiba</string>
 </resources>

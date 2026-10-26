@@ -96,9 +96,12 @@ class ChatViewModel(
             contextText = sb.toString()
             _isExtracting.value = false
             
+            val aiMode = settingsRepository.aiMode.first()
+            val initialSource = if (aiMode == "OFFLINE_ONLY") "Gemma (Offline)" else "Gemini (Cloud)"
+
             // Add a welcoming message from the AI
             _messages.value = listOf(
-                ChatMessage(context.getString(R.string.ai_chat_welcome_message, displayName), "model")
+                ChatMessage(context.getString(R.string.ai_chat_welcome_message, displayName), "model", source = initialSource)
             )
         }
     }

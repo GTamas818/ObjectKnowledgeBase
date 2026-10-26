@@ -8,13 +8,28 @@ import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import hu.bme.aut.arobjectdetection.java.data.ai.ModelDownloadManager
 import hu.bme.aut.arobjectdetection.java.data.settings.SettingsRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
+class SettingsViewModel(
+    private val settingsRepository: SettingsRepository,
+    private val context: Context
+) : ViewModel() {
+
+    private val downloadManager = ModelDownloadManager(context)
+
+    private val _isModelInstalled = MutableStateFlow(downloadManager.isModelInstalled())
+    val isModelInstalled: StateFlow<Boolean> = _isModelInstalled
+
+    val downloadState = downloadManager.downloadState
+
+    private val _showModelMissingAlert = MutableStateFlow(false)
+    val showModelMissingAlert: StateFlow<Boolean> = _showModelMissingAlert
 
     val markerSize: StateFlow<Float> = settingsRepository.markerSize.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f
@@ -40,6 +55,31 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository) : Vi
         viewModelScope, SharingStarted.WhileSubscribed(5000), "AUTO"
     )
 
+    fun checkModelStatus() {
+        _isModelInstalled.value = downloadManager.isModelInstalled()
+    }
+
+    fun downloadModel() {
+        viewModelScope.launch {
+            downloadManager.downloadModel()
+            checkModelStatus()
+        }
+    }
+
+    fun deleteModel() {
+        viewModelScope.launch {
+            downloadManager.deleteModel()
+            checkModelStatus()
+            if (aiMode.value == "OFFLINE_ONLY") {
+                settingsRepository.updateAiMode("AUTO")
+            }
+        }
+    }
+
+    fun dismissAlert() {
+        _showModelMissingAlert.value = false
+    }
+
     fun updateMarkerSize(size: Float) {
         viewModelScope.launch { settingsRepository.updateMarkerSize(size) }
     }
@@ -61,7 +101,13 @@ class SettingsViewModel(private val settingsRepository: SettingsRepository) : Vi
     }
 
     fun updateAiMode(mode: String) {
-        viewModelScope.launch { settingsRepository.updateAiMode(mode) }
+        viewModelScope.launch {
+            if (mode == "OFFLINE_ONLY" && !downloadManager.isModelInstalled()) {
+                _showModelMissingAlert.value = true
+            } else {
+                settingsRepository.updateAiMode(mode)
+            }
+        }
     }
 }
 
@@ -69,7 +115,7 @@ class SettingsViewModelFactory(private val context: Context) : ViewModelProvider
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return SettingsViewModel(SettingsRepository(context)) as T
+            return SettingsViewModel(SettingsRepository(context), context) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

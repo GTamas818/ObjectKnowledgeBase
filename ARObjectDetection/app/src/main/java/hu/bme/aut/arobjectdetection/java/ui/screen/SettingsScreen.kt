@@ -14,11 +14,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import hu.bme.aut.arobjectdetection.java.data.ai.DownloadState
 import hu.bme.aut.arobjectdetection.java.ui.viewmodel.SettingsViewModel
 import hu.bme.aut.arobjectdetection.ml.R
 import java.util.Locale
@@ -35,6 +37,22 @@ fun SettingsScreen(
     val labelColor by viewModel.labelColor.collectAsState()
     val arrowSize by viewModel.arrowSize.collectAsState()
     val aiMode by viewModel.aiMode.collectAsState()
+    val isModelInstalled by viewModel.isModelInstalled.collectAsState()
+    val downloadState by viewModel.downloadState.collectAsState()
+    val showModelMissingAlert by viewModel.showModelMissingAlert.collectAsState()
+
+    if (showModelMissingAlert) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissAlert() },
+            title = { Text(stringResource(R.string.settings_model_missing_title)) },
+            text = { Text(stringResource(R.string.settings_model_missing_message)) },
+            confirmButton = {
+                Button(onClick = { viewModel.dismissAlert() }) {
+                    Text(stringResource(R.string.settings_ok))
+                }
+            }
+        )
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
@@ -43,7 +61,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 }
             )
@@ -58,39 +76,39 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // AR Marker Settings
-            SettingsSection(title = "Marker Points") {
+            SettingsSection(title = stringResource(R.string.settings_marker_points)) {
                 SliderSetting(
-                    title = "Size: ${String.format(Locale.getDefault(), "%.1f", markerSize)}x",
+                    title = stringResource(R.string.settings_size_label, String.format(Locale.getDefault(), "%.1f", markerSize)),
                     value = markerSize,
                     range = 0.5f..3.0f,
                     onValueChange = { viewModel.updateMarkerSize(it) }
                 )
                 ColorSetting(
-                    title = "Color",
+                    title = stringResource(R.string.settings_color),
                     selectedColor = Color(markerColor),
                     onColorSelected = { viewModel.updateMarkerColor(it.toArgb()) }
                 )
             }
 
             // AR Label Settings
-            SettingsSection(title = "Label Texts") {
+            SettingsSection(title = stringResource(R.string.settings_label_texts)) {
                 SliderSetting(
-                    title = "Text Size: ${labelSize.toInt()} sp",
+                    title = stringResource(R.string.settings_text_size, labelSize.toInt()),
                     value = labelSize,
                     range = 10f..24f,
                     onValueChange = { viewModel.updateLabelSize(it) }
                 )
                 ColorSetting(
-                    title = "Text Color",
+                    title = stringResource(R.string.settings_text_color),
                     selectedColor = Color(labelColor),
                     onColorSelected = { viewModel.updateLabelColor(it.toArgb()) }
                 )
             }
 
             // 3D Object (Arrow) Settings
-            SettingsSection(title = "3D Arrow Object") {
+            SettingsSection(title = stringResource(R.string.settings_arrow_object)) {
                 SliderSetting(
-                    title = "Size: ${String.format(Locale.getDefault(), "%.1f", arrowSize)}x",
+                    title = stringResource(R.string.settings_size_label, String.format(Locale.getDefault(), "%.1f", arrowSize)),
                     value = arrowSize,
                     range = 0.5f..3.0f,
                     onValueChange = { viewModel.updateArrowSize(it) }
@@ -98,7 +116,7 @@ fun SettingsScreen(
             }
 
             // AI Model Mode
-            SettingsSection(title = "AI Assistant Mode") {
+            SettingsSection(title = stringResource(R.string.settings_ai_mode)) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -106,15 +124,67 @@ fun SettingsScreen(
                     FilterChip(
                         selected = aiMode == "AUTO",
                         onClick = { viewModel.updateAiMode("AUTO") },
-                        label = { Text("Auto (Cloud + Fallback)") },
+                        label = { Text(stringResource(R.string.settings_ai_auto)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     FilterChip(
                         selected = aiMode == "OFFLINE_ONLY",
                         onClick = { viewModel.updateAiMode("OFFLINE_ONLY") },
-                        label = { Text("Offline Only") },
+                        label = { Text(stringResource(R.string.settings_ai_offline_only)) },
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+            }
+
+            // Local Gemma Model Status & Paired Action Card
+            SettingsSection(title = stringResource(R.string.settings_local_model)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = when {
+                                downloadState is DownloadState.Downloading -> stringResource(R.string.settings_model_installing)
+                                isModelInstalled -> stringResource(R.string.settings_model_installed)
+                                else -> stringResource(R.string.settings_model_not_installed)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = when {
+                                downloadState is DownloadState.Downloading -> MaterialTheme.colorScheme.secondary
+                                isModelInstalled -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.error
+                            }
+                        )
+                        if (downloadState is DownloadState.Downloading) {
+                            Spacer(Modifier.height(4.dp))
+                            val progress = (downloadState as DownloadState.Downloading).progress
+                            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    when (downloadState) {
+                        is DownloadState.Downloading -> {
+                            Text("${((downloadState as DownloadState.Downloading).progress * 100).toInt()}%")
+                        }
+                        else -> {
+                            if (isModelInstalled) {
+                                OutlinedButton(
+                                    onClick = { viewModel.deleteModel() },
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                                ) {
+                                    Text(stringResource(R.string.settings_delete))
+                                }
+                            } else {
+                                Button(
+                                    onClick = { viewModel.downloadModel() }
+                                ) {
+                                    Text(stringResource(R.string.settings_install))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

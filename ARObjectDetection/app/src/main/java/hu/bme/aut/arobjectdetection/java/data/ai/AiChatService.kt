@@ -7,7 +7,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
-import androidx.compose.ui.res.stringResource
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
@@ -45,22 +44,16 @@ class AiChatService(private val context: Context) {
     private fun getLlmInference(): LlmInference? {
         if (llmInference == null) {
             try {
-                val modelFile = File(context.filesDir, "Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv4096.task")
-                val activeFile = if (modelFile.exists()) {
-                    modelFile
-                } else {
-                    File(context.getExternalFilesDir(null), "Gemma3-1B-IT_multi-prefill-seq_q4_block128_ekv4096.task")
-                }
-                
-                if (activeFile.exists()) {
+                val modelFile = File(context.noBackupFilesDir, ModelDownloadManager.MODEL_FILENAME)
+                if (modelFile.exists() && modelFile.length() > 0) {
                     val options = LlmInference.LlmInferenceOptions.builder()
-                        .setModelPath(activeFile.absolutePath)
+                        .setModelPath(modelFile.absolutePath)
                         .setMaxTokens(4096)
                         .build()
                     llmInference = LlmInference.createFromOptions(context, options)
-                    Log.d("AiChatService", "Local Gemma model loaded successfully from ${activeFile.absolutePath}")
+                    Log.d("AiChatService", "Local Gemma model loaded successfully from ${modelFile.absolutePath}")
                 } else {
-                    Log.w("AiChatService", "Local Gemma model file not found on device.")
+                    Log.w("AiChatService", "Local Gemma model file not found in noBackupFilesDir.")
                 }
             } catch (e: Exception) {
                 Log.e("AiChatService", "Error initializing local Gemma model", e)
@@ -136,7 +129,7 @@ class AiChatService(private val context: Context) {
                     }
                     append("User: ").append(message).append("\nAssistant:")
                 }
-                
+
                 // Pre-check token count or prompt length to prevent native crash (SIGABRT) when input is too long
                 val tokenCount = try {
                     inference.sizeInTokens(prompt)

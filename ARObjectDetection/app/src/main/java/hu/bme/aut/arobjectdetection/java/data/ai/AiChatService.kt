@@ -82,7 +82,8 @@ class AiChatService(private val context: Context) {
         message: String, 
         history: List<ChatMessage>, 
         contextText: String,
-        aiMode: String = "AUTO"
+        aiMode: String = "AUTO",
+        allowFallback: Boolean = true
     ): AiResponse = withContext(Dispatchers.IO) {
         val systemInstruction = """
             You are an AI Expert Assistant for an Augmented Reality application.
@@ -112,10 +113,12 @@ class AiChatService(private val context: Context) {
                 val textResponse = response.text ?: context.getString(R.string.ai_chat_error_no_response)
                 return@withContext AiResponse(textResponse, "Gemini (Cloud)")
             } catch (e: Exception) {
-                Log.w("AiChatService", "Gemini cloud call failed, falling back to local Gemma", e)
+                Log.w("AiChatService", "Gemini cloud call failed", e)
             }
-        } else {
-            Log.d("AiChatService", "AI mode is $aiMode or device is offline. Using local Gemma.")
+        }
+
+        if (!allowFallback) {
+            return@withContext AiResponse(context.getString(R.string.voice_assistant_not_available), "Error")
         }
 
         // 2. Fallback to Local Gemma

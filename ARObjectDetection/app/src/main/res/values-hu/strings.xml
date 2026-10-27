@@ -115,4 +115,9 @@
     <string name="error_connection_timeout">A kapcsolat túllépte az időkorlátot. Kérjük, próbálja újra.</string>
     <string name="error_network">Hálózati hiba. Kérjük, ellenőrizze a kapcsolatot.</string>
     <string name="error_unknown">Ismeretlen letöltési hiba</string>
+    <string name="voice_assistant_offline_warning">A hangalapú asszisztens csak online módban, a Gemini Cloud használatával érhető el.</string>
+    <string name="voice_assistant_no_internet_warning">Internet nélkül a funkció nem elérhető.</string>
+    <string name="voice_assistant_not_available">Az asszisztens nem elérhető.</string>
+    <string name="voice_assistant_available">Hangasszisztens elérhető</string>
+    <string name="voice_assistant_unavailable">Hangasszisztens nem elérhető</string>
 </resources>

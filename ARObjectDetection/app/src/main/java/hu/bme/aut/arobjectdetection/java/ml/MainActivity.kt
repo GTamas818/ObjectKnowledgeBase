@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
           viewModel.addDetectedLabel(label)
           thumbnail?.let { viewModel.addThumbnail(label, it) }
           viewModel.fetchKnowledge(
+              context = this@MainActivity,
               label = label,
               name = renderer.currentAnalyzer.modelName,
               version = renderer.currentAnalyzer.modelVersion

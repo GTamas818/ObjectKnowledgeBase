@@ -63,7 +63,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("AI answer", "Gemini (Cloud)")
+        coEvery { aiChatService.getResponse(any(), any(), any(), any()) } returns AiResponse("AI answer", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})
@@ -141,7 +141,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
+        coEvery { aiChatService.getResponse(any(), any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})
@@ -174,7 +174,7 @@ class ChatScreenTest {
             documentPaths = emptyList(),
             context = context
         )
-        coEvery { aiChatService.getResponse(any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
+        coEvery { aiChatService.getResponse(any(), any(), any(), any()) } returns AiResponse("Here is your laptop info.", "Gemini (Cloud)")
 
         composeTestRule.setContent {
             ChatScreen(viewModel = viewModel, onBack = {})

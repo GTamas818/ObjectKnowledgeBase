@@ -28,7 +28,7 @@ class SettingsScreenTest {
     @Test
     fun testSettingsScreenDisplaysAllSections() {
         val settingsRepository = mockk<SettingsRepository>(relaxed = true)
-        val viewModel = SettingsViewModel(settingsRepository)
+        val viewModel = SettingsViewModel(settingsRepository, context)
 
         composeTestRule.setContent {
             SettingsScreen(
@@ -39,18 +39,18 @@ class SettingsScreenTest {
 
         // Verify sections and titles exist
         composeTestRule.onNodeWithText(context.getString(R.string.settings_title)).assertExists()
-        composeTestRule.onNodeWithText("Marker Points").assertExists()
-        composeTestRule.onNodeWithText("Label Texts").assertExists()
-        composeTestRule.onNodeWithText("3D Arrow Object").assertExists()
-        composeTestRule.onNodeWithText("AI Assistant Mode").assertExists()
-        composeTestRule.onNodeWithText("Auto (Cloud + Fallback)").assertExists()
-        composeTestRule.onNodeWithText("Offline Only").assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_marker_points)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_label_texts)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_arrow_object)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_mode)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_auto)).assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_offline_only)).assertExists()
     }
 
     @Test
     fun testSettingsScreenAiModeClick() {
         val settingsRepository = mockk<SettingsRepository>(relaxed = true)
-        val viewModel = SettingsViewModel(settingsRepository)
+        val viewModel = SettingsViewModel(settingsRepository, context)
 
         composeTestRule.setContent {
             SettingsScreen(
@@ -60,10 +60,10 @@ class SettingsScreenTest {
         }
 
         // Click "Offline Only" chip
-        composeTestRule.onNodeWithText("Offline Only").performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_offline_only)).performClick()
         composeTestRule.waitForIdle()
 
         // Verify chip exists and can be clicked
-        composeTestRule.onNodeWithText("Offline Only").assertExists()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_ai_offline_only)).assertExists()
     }
 }

@@ -4,6 +4,9 @@
 package hu.bme.aut.arobjectdetection.java.ui.screen
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.opengl.GLSurfaceView
 import android.view.MotionEvent
 import androidx.compose.animation.*
@@ -14,6 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -23,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
@@ -33,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.layout.layout
 import hu.bme.aut.arobjectdetection.java.common.samplerender.SampleRender
 import hu.bme.aut.arobjectdetection.java.ml.AppRenderer
@@ -44,6 +51,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
+import hu.bme.aut.arobjectdetection.java.data.settings.SettingsRepository
+import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
+
+private fun isNetworkAvailable(context: Context): Boolean {
+    val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+    val network = connectivityManager.activeNetwork ?: return false
+    val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+}
 
 @Composable
 fun ARScreen(
@@ -56,6 +72,19 @@ fun ARScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var surfaceView by remember { mutableStateOf<GLSurfaceView?>(null) }
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val settingsRepo = remember { SettingsRepository(context.applicationContext) }
+    val aiMode by settingsRepo.aiMode.collectAsState(initial = "AUTO")
+    
+    val selectedLabel = viewModel.selectedLabel
+    var hasInternet by remember { mutableStateOf(true) }
+
+    LaunchedEffect(selectedLabel) {
+        if (selectedLabel != null) {
+            hasInternet = isNetworkAvailable(context)
+        }
+    }
+    val isUnavailable = aiMode == "OFFLINE_ONLY" || !hasInternet
 
     Box(modifier = Modifier.fillMaxSize()) {
         ARView(
@@ -85,7 +114,6 @@ fun ARScreen(
         }
 
         // Floating Info Card
-        val selectedLabel = viewModel.selectedLabel
         val screenPos = viewModel.selectedObjectScreenPosition
         val knowledge = selectedLabel?.let { viewModel.knowledgeMap[it] }
 
@@ -96,11 +124,18 @@ fun ARScreen(
             FloatingInfoCard(
                 modifier = Modifier.offset(x = offsetX, y = offsetY),
                 knowledge = knowledge,
+                isListening = viewModel.isListening,
+                isThinking = viewModel.isThinking,
+                isSpeaking = viewModel.isSpeaking,
+                isUnavailable = isUnavailable,
                 onClose = {
                     viewModel.selectLabel(null)
                     renderer.selectedLabel = null
                 },
-                onDetailsClick = { onInfoClick(selectedLabel) }
+                onDetailsClick = { onInfoClick(selectedLabel) },
+                onMicClick = {
+                    viewModel.startVoiceAssistant(renderer.activity, selectedLabel)
+                }
             )
         }
 
@@ -159,27 +194,27 @@ fun ARView(
 
 @Composable
 fun LifecycleManager(
-    lifecycleOwner: androidx.lifecycle.LifecycleOwner,
+    lifecycleOwner: LifecycleOwner,
     arCoreSessionHelper: ARCoreSessionLifecycleHelper,
     renderer: AppRenderer,
     surfaceView: GLSurfaceView?
 ) {
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { owner, event ->
+        val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
-                    arCoreSessionHelper.onResume(owner)
-                    renderer.onResume(owner)
+                    arCoreSessionHelper.onResume(lifecycleOwner)
+                    renderer.onResume(lifecycleOwner)
                     surfaceView?.onResume()
                 }
                 Lifecycle.Event.ON_PAUSE -> {
                     surfaceView?.onPause()
-                    renderer.onPause(owner)
-                    arCoreSessionHelper.onPause(owner)
+                    renderer.onPause(lifecycleOwner)
+                    arCoreSessionHelper.onPause(lifecycleOwner)
                 }
                 Lifecycle.Event.ON_DESTROY -> {
-                    renderer.onDestroy(owner)
-                    arCoreSessionHelper.onDestroy(owner)
+                    renderer.onDestroy(lifecycleOwner)
+                    arCoreSessionHelper.onDestroy(lifecycleOwner)
                 }
                 else -> {}
             }
@@ -240,9 +275,14 @@ fun SettingsButton(
 @Composable
 fun FloatingInfoCard(
     modifier: Modifier = Modifier,
-    knowledge: hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse,
+    knowledge: MobileKnowledgeResponse,
+    isListening: Boolean,
+    isThinking: Boolean,
+    isSpeaking: Boolean,
+    isUnavailable: Boolean,
     onClose: () -> Unit,
-    onDetailsClick: () -> Unit
+    onDetailsClick: () -> Unit,
+    onMicClick: () -> Unit
 ) {
     // Align the top-center of the card with the provided position
     Box(
@@ -255,11 +295,11 @@ fun FloatingInfoCard(
     ) {
         Card(
             modifier = Modifier
-                .widthIn(max = 200.dp)
+                .widthIn(max = 220.dp)
                 .padding(8.dp)
                 .clickable { /* prevent click through */ },
             shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
@@ -273,17 +313,52 @@ fun FloatingInfoCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier.size(24.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.Clear,
-                            contentDescription = stringResource(R.string.close),
-                            modifier = Modifier.size(16.dp)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val micTint = when {
+                            isUnavailable -> Color.Gray
+                            isListening -> Color.Red
+                            isThinking -> Color.Yellow
+                            isSpeaking -> Color.Green
+                            else -> MaterialTheme.colorScheme.primary
+                        }
+                        IconButton(
+                            onClick = onMicClick,
+                            modifier = Modifier.size(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isUnavailable) Icons.Default.MicOff else Icons.Default.Mic,
+                                contentDescription = stringResource(if (isUnavailable) R.string.voice_assistant_unavailable else R.string.voice_assistant_available),
+                                tint = micTint,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = onClose,
+                            modifier = Modifier.size(24.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.close),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
+
+                if (isListening || isThinking || isSpeaking) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = when {
+                            isListening -> "Listening..."
+                            isThinking -> "Thinking..."
+                            isSpeaking -> "Speaking..."
+                            else -> ""
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+
                 if (!knowledge.description.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
                     Text(

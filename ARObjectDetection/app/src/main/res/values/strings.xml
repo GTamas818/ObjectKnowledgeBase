@@ -116,4 +116,9 @@
     <string name="error_connection_timeout">Connection timed out. Please try again.</string>
     <string name="error_network">Network error. Please check your connection.</string>
     <string name="error_unknown">Unknown download error</string>
+    <string name="voice_assistant_offline_warning">Voice assistant is only available in online mode with Gemini Cloud.</string>
+    <string name="voice_assistant_no_internet_warning">This feature is not available without internet connection.</string>
+    <string name="voice_assistant_not_available">The assistant is not available.</string>
+    <string name="voice_assistant_available">Voice Assistant Available</string>
+    <string name="voice_assistant_unavailable">Voice Assistant Unavailable</string>
 </resources>

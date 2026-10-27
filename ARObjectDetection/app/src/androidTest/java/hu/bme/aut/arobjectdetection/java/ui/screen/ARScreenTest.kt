@@ -6,6 +6,7 @@ package hu.bme.aut.arobjectdetection.java.ui.screen
 import android.content.Context
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -41,7 +42,7 @@ class ARScreenTest {
     fun testResetButtonAppearanceAndDisappearance() {
         val renderer = mockk<AppRenderer>(relaxed = true)
         val viewModel = MainViewModel()
-        val arCoreHelper = mockk<ARCoreSessionLifecycleHelper>(relaxed = true)
+        val arCoreSessionHelper = mockk<ARCoreSessionLifecycleHelper>(relaxed = true)
 
         viewModel.updateTrackingStability(true)
 
@@ -49,7 +50,7 @@ class ARScreenTest {
             ARScreen(
                 renderer = renderer,
                 viewModel = viewModel,
-                arCoreSessionHelper = arCoreHelper,
+                arCoreSessionHelper = arCoreSessionHelper,
                 onInfoClick = {},
                 onSettingsClick = {}
             )
@@ -75,7 +76,7 @@ class ARScreenTest {
     fun testFloatingInfoCardAppearanceWithContent() {
         val renderer = mockk<AppRenderer>(relaxed = true)
         val repository = mockk<KnowledgeRepository>(relaxed = true)
-        val arCoreHelper = mockk<ARCoreSessionLifecycleHelper>(relaxed = true)
+        val arCoreSessionHelper = mockk<ARCoreSessionLifecycleHelper>(relaxed = true)
 
         val mockKnowledge = MobileKnowledgeResponse(
             label = "laptop",
@@ -102,7 +103,7 @@ class ARScreenTest {
             ARScreen(
                 renderer = renderer,
                 viewModel = viewModel,
-                arCoreSessionHelper = arCoreHelper,
+                arCoreSessionHelper = arCoreSessionHelper,
                 onInfoClick = {},
                 onSettingsClick = {}
             )
@@ -113,5 +114,53 @@ class ARScreenTest {
         // Verify FloatingInfoCard appears with correct content
         composeTestRule.onNodeWithText("Laptop").assertExists()
         composeTestRule.onNodeWithText("A portable computer").assertExists()
+    }
+
+    @Test
+    fun testFloatingInfoCardMicIconStateAvailable() {
+        val mockKnowledge = MobileKnowledgeResponse(
+            label = "laptop",
+            displayName = "Laptop",
+            description = "A portable computer",
+            documents = emptyList()
+        )
+
+        composeTestRule.setContent {
+            FloatingInfoCard(
+                knowledge = mockKnowledge,
+                isListening = false,
+                isThinking = false,
+                isSpeaking = false,
+                isUnavailable = false,
+                onClose = {},
+                onDetailsClick = {},
+                onMicClick = {}
+            )
+        }
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.voice_assistant_available)).assertExists()
+    }
+
+    @Test
+    fun testFloatingInfoCardMicIconStateUnavailable() {
+        val mockKnowledge = MobileKnowledgeResponse(
+            label = "laptop",
+            displayName = "Laptop",
+            description = "A portable computer",
+            documents = emptyList()
+        )
+
+        composeTestRule.setContent {
+            FloatingInfoCard(
+                knowledge = mockKnowledge,
+                isListening = false,
+                isThinking = false,
+                isSpeaking = false,
+                isUnavailable = true,
+                onClose = {},
+                onDetailsClick = {},
+                onMicClick = {}
+            )
+        }
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.voice_assistant_unavailable)).assertExists()
     }
 }

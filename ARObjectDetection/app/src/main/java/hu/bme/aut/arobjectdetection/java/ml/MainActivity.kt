@@ -119,6 +119,9 @@ class MainActivity : AppCompatActivity() {
     
     viewModel.setOnScanTriggered { renderer.onScanTriggered() }
     viewModel.setOnResetTriggered { renderer.onResetTriggered() }
+    renderer.onHandLandmarkerResult = { res, h, w ->
+        viewModel.updateHandResults(res, h, w)
+    }
 
     setContent {
       val downloadManager = remember { ModelDownloadManager(this) }

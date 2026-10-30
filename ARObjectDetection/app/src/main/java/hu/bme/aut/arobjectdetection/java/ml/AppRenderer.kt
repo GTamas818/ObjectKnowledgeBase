@@ -28,6 +28,7 @@ import com.google.ar.core.Coordinates2d
 import com.google.ar.core.Frame
 import com.google.ar.core.Pose
 import com.google.ar.core.TrackingState
+import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import hu.bme.aut.arobjectdetection.java.common.helpers.DisplayRotationHelper
 import hu.bme.aut.arobjectdetection.java.common.samplerender.SampleRender
 import hu.bme.aut.arobjectdetection.java.common.samplerender.arcore.BackgroundRenderer
@@ -42,6 +43,8 @@ import hu.bme.aut.arobjectdetection.ml.R
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.NotYetAvailableException
 import com.google.ar.core.exceptions.SessionPausedException
+import com.google.mediapipe.tasks.vision.core.RunningMode
+import hu.bme.aut.arobjectdetection.java.ml.classification.utils.ImageUtils
 import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +61,12 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   }
 
   val displayRotationHelper = DisplayRotationHelper(activity)
+  private val handLandmarkerHelper = HandLandmarkerHelper(
+    runningMode = RunningMode.IMAGE,
+    context = activity
+  )
+  var onHandLandmarkerResult: ((HandLandmarkerResult?, Int, Int) -> Unit)? = null
+  private var lastHandDetectionTime = 0L
   lateinit var backgroundRenderer: BackgroundRenderer
   val pointCloudRender = PointCloudRender()
   val labelRenderer = LabelRender()
@@ -203,6 +212,34 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
 
     backgroundRenderer.updateDisplayGeometry(frame)
     backgroundRenderer.drawBackground(render)
+
+    val currentTime = System.currentTimeMillis()
+    if (currentTime - lastHandDetectionTime > 80) {
+      val handImage = frame.tryAcquireCameraImage()
+      if (handImage != null) {
+        lastHandDetectionTime = currentTime
+        launch(Dispatchers.IO) {
+          try {
+            val bitmap = mlKitAnalyzer.convertYuv(handImage)
+            val cameraId = session.cameraConfig.cameraId
+            val imageRotation = displayRotationHelper.getCameraSensorToDisplayRotation(cameraId)
+            val rotatedBitmap = ImageUtils.rotateBitmap(bitmap, imageRotation)
+            val resultBundle = handLandmarkerHelper.detectImage(rotatedBitmap)
+            launch(Dispatchers.Main) {
+              if (resultBundle != null && resultBundle.results.isNotEmpty()) {
+                onHandLandmarkerResult?.invoke(resultBundle.results.first(), resultBundle.inputImageHeight, resultBundle.inputImageWidth)
+              } else {
+                onHandLandmarkerResult?.invoke(null, 0, 0)
+              }
+            }
+          } catch (e: Exception) {
+            Log.e(TAG, "Hand landmark detection error", e)
+          } finally {
+            handImage.close()
+          }
+        }
+      }
+    }
 
     val camera = frame.camera
     

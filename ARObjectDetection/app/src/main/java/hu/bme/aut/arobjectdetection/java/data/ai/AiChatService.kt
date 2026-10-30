@@ -152,11 +152,7 @@ class AiChatService(private val context: Context) {
             }
             
             // If local model is not available or returned blank
-            val fallbackMsg = if (isNetworkAvailable()) {
-                context.getString(R.string.ai_chat_error_no_response)
-            } else {
-                "Offline: Local Gemma model is not found on device storage."
-            }
+            val fallbackMsg = context.getString(R.string.ai_chat_error_no_response)
             AiResponse(fallbackMsg, "Offline (No Model)")
         } catch (e: Exception) {
             Log.e("AiChatService", "Local Gemma inference error", e)

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import hu.bme.aut.arobjectdetection.java.data.ai.AiChatService
 import hu.bme.aut.arobjectdetection.java.data.ai.ChatMessage
 import hu.bme.aut.arobjectdetection.java.data.ai.SpeechManager
@@ -61,6 +62,22 @@ class MainViewModel(
 
     var trackingStable by mutableStateOf(false)
         private set
+
+    // Hand Landmarker State
+    var handLandmarkerResult by mutableStateOf<HandLandmarkerResult?>(null)
+        private set
+
+    var handImageHeight by mutableStateOf(1)
+        private set
+
+    var handImageWidth by mutableStateOf(1)
+        private set
+
+    fun updateHandResults(result: HandLandmarkerResult?, height: Int, width: Int) {
+        handLandmarkerResult = result
+        handImageHeight = height
+        handImageWidth = width
+    }
 
     // Voice Assistant State
     var isListening by mutableStateOf(false)

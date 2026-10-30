@@ -53,6 +53,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.font.FontWeight
 import hu.bme.aut.arobjectdetection.java.data.settings.SettingsRepository
 import hu.bme.aut.arobjectdetection.java.data.dto.MobileKnowledgeResponse
+import hu.bme.aut.arobjectdetection.java.ui.view.OverlayView
 
 private fun isNetworkAvailable(context: Context): Boolean {
     val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
@@ -91,6 +92,23 @@ fun ARScreen(
             renderer = renderer,
             onSurfaceViewCreated = { surfaceView = it }
         )
+
+        val handResult = viewModel.handLandmarkerResult
+        val handH = viewModel.handImageHeight
+        val handW = viewModel.handImageWidth
+        if (handResult != null) {
+            AndroidView(
+                factory = { ctx ->
+                    OverlayView(ctx, null).apply {
+                        setResults(handResult, handH, handW)
+                    }
+                },
+                update = { view ->
+                    view.setResults(handResult, handH, handW)
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         LifecycleManager(
             lifecycleOwner = lifecycleOwner,

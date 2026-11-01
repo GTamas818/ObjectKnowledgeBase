@@ -104,6 +104,9 @@
     <string name="settings_ok">OK</string>
     <string name="settings_model_missing_title">Model Not Installed</string>
     <string name="settings_model_missing_message">The local model is not installed, so this feature is not available.</string>
+    <string name="settings_hand_tracking">Hand Tracking</string>
+    <string name="settings_lack_of_memory_title">Insufficient Memory</string>
+    <string name="settings_lack_of_memory_message">The device does not have enough memory to turn on Hand Tracking.</string>
 
     <!-- Model Download Dialog -->
     <string name="download_dialog_title">Offline AI Assistant (Gemma)</string>

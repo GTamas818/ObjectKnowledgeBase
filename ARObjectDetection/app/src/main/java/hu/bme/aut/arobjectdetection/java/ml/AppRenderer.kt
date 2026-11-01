@@ -74,6 +74,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
 
   private val settingsRepository = SettingsRepository(activity.applicationContext)
   private var arrowSizeMultiplier = 1.0f
+  private var isHandTrackingEnabled = false
 
   init {
     launch {
@@ -90,6 +91,9 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     }
     launch {
       settingsRepository.arrowSize.collect { arrowSizeMultiplier = it }
+    }
+    launch {
+      settingsRepository.handTrackingEnabled.collect { isHandTrackingEnabled = it }
     }
   }
 
@@ -213,31 +217,37 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
     backgroundRenderer.updateDisplayGeometry(frame)
     backgroundRenderer.drawBackground(render)
 
-    val currentTime = System.currentTimeMillis()
-    if (currentTime - lastHandDetectionTime > 80) {
-      val handImage = frame.tryAcquireCameraImage()
-      if (handImage != null) {
-        lastHandDetectionTime = currentTime
-        launch(Dispatchers.IO) {
-          try {
-            val bitmap = mlKitAnalyzer.convertYuv(handImage)
-            val cameraId = session.cameraConfig.cameraId
-            val imageRotation = displayRotationHelper.getCameraSensorToDisplayRotation(cameraId)
-            val rotatedBitmap = ImageUtils.rotateBitmap(bitmap, imageRotation)
-            val resultBundle = handLandmarkerHelper.detectImage(rotatedBitmap)
-            launch(Dispatchers.Main) {
-              if (resultBundle != null && resultBundle.results.isNotEmpty()) {
-                onHandLandmarkerResult?.invoke(resultBundle.results.first(), resultBundle.inputImageHeight, resultBundle.inputImageWidth)
-              } else {
-                onHandLandmarkerResult?.invoke(null, 0, 0)
+    if (isHandTrackingEnabled) {
+      val currentTime = System.currentTimeMillis()
+      if (currentTime - lastHandDetectionTime > 80) {
+        val handImage = frame.tryAcquireCameraImage()
+        if (handImage != null) {
+          lastHandDetectionTime = currentTime
+          launch(Dispatchers.IO) {
+            try {
+              val bitmap = mlKitAnalyzer.convertYuv(handImage)
+              val cameraId = session.cameraConfig.cameraId
+              val imageRotation = displayRotationHelper.getCameraSensorToDisplayRotation(cameraId)
+              val rotatedBitmap = ImageUtils.rotateBitmap(bitmap, imageRotation)
+              val resultBundle = handLandmarkerHelper.detectImage(rotatedBitmap)
+              launch(Dispatchers.Main) {
+                if (resultBundle != null && resultBundle.results.isNotEmpty()) {
+                  onHandLandmarkerResult?.invoke(resultBundle.results.first(), resultBundle.inputImageHeight, resultBundle.inputImageWidth)
+                } else {
+                  onHandLandmarkerResult?.invoke(null, 0, 0)
+                }
               }
+            } catch (e: Exception) {
+              Log.e(TAG, "Hand landmark detection error", e)
+            } finally {
+              handImage.close()
             }
-          } catch (e: Exception) {
-            Log.e(TAG, "Hand landmark detection error", e)
-          } finally {
-            handImage.close()
           }
         }
+      }
+    } else {
+      launch(Dispatchers.Main) {
+        onHandLandmarkerResult?.invoke(null, 0, 0)
       }
     }
 

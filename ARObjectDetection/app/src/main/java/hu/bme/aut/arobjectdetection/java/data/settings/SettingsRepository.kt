@@ -5,6 +5,7 @@ package hu.bme.aut.arobjectdetection.java.data.settings
 
 import android.content.Context
 import android.graphics.Color
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -27,6 +28,7 @@ class SettingsRepository(private val context: Context) {
         val LABEL_COLOR_KEY = intPreferencesKey("label_color")
         val ARROW_SIZE_KEY = floatPreferencesKey("arrow_size")
         val AI_MODE_KEY = stringPreferencesKey("ai_mode")
+        val HAND_TRACKING_ENABLED_KEY = booleanPreferencesKey("hand_tracking_enabled")
     }
 
     val markerSize: Flow<Float> = context.dataStore.data.map { prefs ->
@@ -53,6 +55,10 @@ class SettingsRepository(private val context: Context) {
         prefs[AI_MODE_KEY] ?: "AUTO" // "AUTO" or "OFFLINE_ONLY"
     }
 
+    val handTrackingEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
+        prefs[HAND_TRACKING_ENABLED_KEY] ?: false
+    }
+
     suspend fun updateMarkerSize(size: Float) {
         context.dataStore.edit { prefs -> prefs[MARKER_SIZE_KEY] = size }
     }
@@ -75,5 +81,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun updateAiMode(mode: String) {
         context.dataStore.edit { prefs -> prefs[AI_MODE_KEY] = mode }
+    }
+
+    suspend fun updateHandTrackingEnabled(enabled: Boolean) {
+        context.dataStore.edit { prefs -> prefs[HAND_TRACKING_ENABLED_KEY] = enabled }
     }
 }

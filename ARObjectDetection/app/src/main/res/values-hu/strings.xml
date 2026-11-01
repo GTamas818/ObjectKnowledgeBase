@@ -103,6 +103,9 @@
     <string name="settings_ok">OK</string>
     <string name="settings_model_missing_title">Modell nincs telepítve</string>
     <string name="settings_model_missing_message">A lokális modell nincs telepítve, így ez a funkció nem elérhető.</string>
+    <string name="settings_hand_tracking">Kéz követés</string>
+    <string name="settings_lack_of_memory_title">Kevés memória</string>
+    <string name="settings_lack_of_memory_message">A készülék nem rendelkezik elegendő memóriával a kéz detektálás bekapcsolásához.</string>
 
     <!-- Model Download Dialog -->
     <string name="download_dialog_title">Offline AI Asszisztens (Gemma)</string>

@@ -3,6 +3,7 @@
  */
 package hu.bme.aut.arobjectdetection.java.ui.viewmodel
 
+import android.app.ActivityManager
 import android.content.Context
 import android.graphics.Color
 import androidx.lifecycle.ViewModel
@@ -31,6 +32,9 @@ class SettingsViewModel(
     private val _showModelMissingAlert = MutableStateFlow(false)
     val showModelMissingAlert: StateFlow<Boolean> = _showModelMissingAlert
 
+    private val _showLackOfMemoryAlert = MutableStateFlow(false)
+    val showLackOfMemoryAlert: StateFlow<Boolean> = _showLackOfMemoryAlert
+
     val markerSize: StateFlow<Float> = settingsRepository.markerSize.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f
     )
@@ -53,6 +57,10 @@ class SettingsViewModel(
 
     val aiMode: StateFlow<String> = settingsRepository.aiMode.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), "AUTO"
+    )
+
+    val handTrackingEnabled: StateFlow<Boolean> = settingsRepository.handTrackingEnabled.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), false
     )
 
     fun checkModelStatus() {
@@ -78,6 +86,7 @@ class SettingsViewModel(
 
     fun dismissAlert() {
         _showModelMissingAlert.value = false
+        _showLackOfMemoryAlert.value = false
     }
 
     fun updateMarkerSize(size: Float) {
@@ -108,6 +117,25 @@ class SettingsViewModel(
                 settingsRepository.updateAiMode(mode)
             }
         }
+    }
+
+    fun checkDeviceMemorySufficient(context: Context): Boolean {
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memoryInfo = ActivityManager.MemoryInfo()
+        activityManager.getMemoryInfo(memoryInfo)
+
+        val totalMemory = memoryInfo.totalMem / (1024 * 1024 * 1024) // Convert to GB
+        val freeMemory = memoryInfo.availMem / (1024 * 1024 * 1024) // Convert to GB
+
+        return totalMemory > 4 && freeMemory > 1
+    }
+
+    fun updateHandTrackingEnabled(enabled: Boolean) {
+        if (enabled && !checkDeviceMemorySufficient(context)) {
+            _showLackOfMemoryAlert.value = true
+            return
+        }
+        viewModelScope.launch { settingsRepository.updateHandTrackingEnabled(enabled) }
     }
 }
 

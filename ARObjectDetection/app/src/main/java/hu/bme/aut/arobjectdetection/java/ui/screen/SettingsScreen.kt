@@ -37,15 +37,30 @@ fun SettingsScreen(
     val labelColor by viewModel.labelColor.collectAsState()
     val arrowSize by viewModel.arrowSize.collectAsState()
     val aiMode by viewModel.aiMode.collectAsState()
+    val handTrackingEnabled by viewModel.handTrackingEnabled.collectAsState()
     val isModelInstalled by viewModel.isModelInstalled.collectAsState()
     val downloadState by viewModel.downloadState.collectAsState()
     val showModelMissingAlert by viewModel.showModelMissingAlert.collectAsState()
+    val showLackOfMemoryAlert by viewModel.showLackOfMemoryAlert.collectAsState()
 
     if (showModelMissingAlert) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissAlert() },
             title = { Text(stringResource(R.string.settings_model_missing_title)) },
             text = { Text(stringResource(R.string.settings_model_missing_message)) },
+            confirmButton = {
+                Button(onClick = { viewModel.dismissAlert() }) {
+                    Text(stringResource(R.string.settings_ok))
+                }
+            }
+        )
+    }
+
+    if(showLackOfMemoryAlert) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissAlert() },
+            title = { Text(stringResource(R.string.settings_lack_of_memory_title)) },
+            text = { Text(stringResource(R.string.settings_lack_of_memory_message)) },
             confirmButton = {
                 Button(onClick = { viewModel.dismissAlert() }) {
                     Text(stringResource(R.string.settings_ok))
@@ -113,6 +128,24 @@ fun SettingsScreen(
                     range = 0.5f..3.0f,
                     onValueChange = { viewModel.updateArrowSize(it) }
                 )
+            }
+
+            // Hand Tracking Settings
+            SettingsSection(title = stringResource(R.string.settings_hand_tracking)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_hand_tracking),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Switch(
+                        checked = handTrackingEnabled,
+                        onCheckedChange = { viewModel.updateHandTrackingEnabled(it) }
+                    )
+                }
             }
 
             // AI Model Mode

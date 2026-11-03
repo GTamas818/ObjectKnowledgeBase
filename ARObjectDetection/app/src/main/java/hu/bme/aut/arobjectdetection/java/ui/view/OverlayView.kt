@@ -60,7 +60,7 @@ class OverlayView(context: Context?, attrs: AttributeSet?) :
         pointPaint.color = Color.YELLOW
         pointPaint.style = Paint.Style.FILL
 
-        specialPointPaint.color = Color.rgb(255, 165, 0) // Orange for index finger tip
+        specialPointPaint.color = Color.rgb(255, 165, 0)
         specialPointPaint.style = Paint.Style.FILL
     }
 
@@ -71,7 +71,7 @@ class OverlayView(context: Context?, attrs: AttributeSet?) :
                 for ((index, normalizedLandmark) in landmark.withIndex()) {
                     val cx = normalizedLandmark.x() * imageWidth * scaleFactor + dx
                     val cy = normalizedLandmark.y() * imageHeight * scaleFactor + dy
-                    if (index == 8) { // Index finger tip
+                    if (index == 8) {
                         canvas.drawCircle(cx, cy, SPECIAL_POINT_RADIUS, specialPointPaint)
                     } else {
                         canvas.drawCircle(cx, cy, POINT_RADIUS, pointPaint)
@@ -114,6 +114,6 @@ class OverlayView(context: Context?, attrs: AttributeSet?) :
     companion object {
         private const val LANDMARK_STROKE_WIDTH = 6F
         private const val POINT_RADIUS = 12F
-        private const val SPECIAL_POINT_RADIUS = 16F
+        private const val SPECIAL_POINT_RADIUS = 22F
     }
 }

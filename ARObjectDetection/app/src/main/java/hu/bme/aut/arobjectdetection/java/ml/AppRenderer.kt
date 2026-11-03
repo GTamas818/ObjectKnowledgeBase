@@ -51,6 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import java.util.Collections.synchronizedList
+import kotlin.math.hypot
 
 /**
  * Renders the ARObjectDetection application into using various Renderers.
@@ -67,6 +68,63 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
   )
   var onHandLandmarkerResult: ((HandLandmarkerResult?, Int, Int) -> Unit)? = null
   private var lastHandDetectionTime = 0L
+  private var hoveredLabel: String? = null
+  private var hoverStartTime = 0L
+
+  private fun handHitTest(result: HandLandmarkerResult?, imageHeight: Int, imageWidth: Int) {
+    if (result == null || result.landmarks().isEmpty() || imageHeight <= 0 || imageWidth <= 0) {
+      hoveredLabel = null
+      hoverStartTime = 0L
+      return
+    }
+
+    val hand = result.landmarks().first()
+    if (hand.size <= 8) return
+    val indexTip = hand[8]
+
+    val scaleX = viewportWidth * 1f / imageWidth
+    val scaleY = viewportHeight * 1f / imageHeight
+    val scaleFactor = maxOf(scaleX, scaleY)
+
+    val dx = (viewportWidth - imageWidth * scaleFactor) / 2f
+    val dy = (viewportHeight - imageHeight * scaleFactor) / 2f
+
+    val fingerX = indexTip.x() * imageWidth * scaleFactor + dx
+    val fingerY = indexTip.y() * imageHeight * scaleFactor + dy
+
+    var nearestLabel: String? = null
+    var minDistance = Float.MAX_VALUE
+
+    for (arObj in arLabeledAnchors) {
+      val anchorPose = arObj.anchor.pose
+      val worldPos = floatArrayOf(anchorPose.tx(), anchorPose.ty(), anchorPose.tz())
+      val screenPos = worldToScreen(worldPos)
+
+      val dist = hypot(fingerX - screenPos.x, fingerY - screenPos.y)
+      if (dist < 100f && dist < minDistance) {
+        minDistance = dist
+        nearestLabel = arObj.label
+      }
+    }
+
+    val currentTime = System.currentTimeMillis()
+    if (nearestLabel != null) {
+      if (hoveredLabel == nearestLabel) {
+        if (currentTime - hoverStartTime > 1000 && selectedLabel != nearestLabel) {
+          selectedLabel = nearestLabel
+          onObjectSelected?.invoke(nearestLabel)
+          hoverStartTime = currentTime
+        }
+      } else {
+        hoveredLabel = nearestLabel
+        hoverStartTime = currentTime
+      }
+    } else {
+      hoveredLabel = null
+      hoverStartTime = 0L
+    }
+  }
+
   lateinit var backgroundRenderer: BackgroundRenderer
   val pointCloudRender = PointCloudRender()
   val labelRenderer = LabelRender()
@@ -219,7 +277,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
 
     if (isHandTrackingEnabled) {
       val currentTime = System.currentTimeMillis()
-      if (currentTime - lastHandDetectionTime > 80) {
+      if (currentTime - lastHandDetectionTime > 120) {
         val handImage = frame.tryAcquireCameraImage()
         if (handImage != null) {
           lastHandDetectionTime = currentTime
@@ -232,9 +290,12 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
               val resultBundle = handLandmarkerHelper.detectImage(rotatedBitmap)
               launch(Dispatchers.Main) {
                 if (resultBundle != null && resultBundle.results.isNotEmpty()) {
-                  onHandLandmarkerResult?.invoke(resultBundle.results.first(), resultBundle.inputImageHeight, resultBundle.inputImageWidth)
+                  val res = resultBundle.results.first()
+                  onHandLandmarkerResult?.invoke(res, resultBundle.inputImageHeight, resultBundle.inputImageWidth)
+                  handHitTest(res, resultBundle.inputImageHeight, resultBundle.inputImageWidth)
                 } else {
                   onHandLandmarkerResult?.invoke(null, 0, 0)
+                  handHitTest(null, 0, 0)
                 }
               }
             } catch (e: Exception) {
@@ -332,7 +393,7 @@ class AppRenderer(val activity: MainActivity) : DefaultLifecycleObserver, Sample
       pendingTap = null
       val (tx, ty) = tap
       var closestLabel: String? = null
-      var minDistance = 100f // 100px threshold
+      var minDistance = 100f
 
       synchronized(arLabeledAnchors) {
         for (arDetectedObject in arLabeledAnchors) {

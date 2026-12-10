@@ -110,7 +110,7 @@
 
     <!-- Model Download Dialog -->
     <string name="download_dialog_title">Offline AI Assistant (Gemma)</string>
-    <string name="download_dialog_message">To enable offline AR assistance and offline AI chat without internet connection, you can download the local Gemma model (~1.5 GB). This ensures your assistant works anywhere!</string>
+    <string name="download_dialog_message">To use AI chat offline, download the local Gemma model so your assistant stays available without internet connection.</string>
     <string name="download_dialog_progress">Downloading Gemma model… %d%%</string>
     <string name="download_dialog_complete">Download complete! Local AI assistant is ready.</string>
     <string name="download_dialog_error">Download failed: %s</string>

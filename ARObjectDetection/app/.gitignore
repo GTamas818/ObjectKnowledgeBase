@@ -1,5 +1,6 @@
 /build
 
 *.tflite
+!src/main/assets/mobilenet_v2.tflite
 
 src/main/res/raw/credentials.json

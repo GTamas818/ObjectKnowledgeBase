@@ -109,7 +109,7 @@
 
     <!-- Model Download Dialog -->
     <string name="download_dialog_title">Offline AI Asszisztens (Gemma)</string>
-    <string name="download_dialog_message">Az offline AR asszisztens és az offline csevegés internetkapcsolat nélküli használatához letöltheti a helyi Gemma modellt (~1.5 GB). Ez biztosítja, hogy az asszisztens bárhol működjön!</string>
+    <string name="download_dialog_message">Az offline MI-csevegés használatához töltse le a helyi Gemma modellt, így az asszisztense internetkapcsolat nélkül is elérhető marad.</string>
     <string name="download_dialog_progress">Gemma modell letöltése… %d%%</string>
     <string name="download_dialog_complete">A letöltés kész! A helyi AI asszisztens készen áll.</string>
     <string name="download_dialog_error">A letöltés sikertelen: %s</string>

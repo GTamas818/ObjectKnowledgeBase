@@ -192,7 +192,7 @@ export default function KnowledgeObjectsTable({
                                 startIcon={<EditIcon />}
                                 onClick={() => onBulkEditKnowledgeObjects?.(selectedKnowledgeObjects)}
                             >
-                                Edit
+                                Reassign
                             </Button>
 
                             {onBulkDeleteKnowledgeObjects && (
